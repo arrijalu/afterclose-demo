@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterclose | Base Sepolia demo</title>
+<meta name="description" content="Afterclose: fully collateralised, physically settled call and put options on a mock tokenised stock. Base Sepolia testnet demo, no real value.">
+<style>
+:root{color-scheme:light;--paper:#faf9f5;--ink:#14231e;--muted:#4b5953;--line:#d5ddd7;--blue:#184ca7;--soft:#eaf1eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+a{color:var(--blue);text-underline-offset:.2em}
+button,input,select{font:inherit}
+button,.cta{display:inline-block;padding:.52rem .7rem;border:1px solid var(--blue);background:var(--blue);color:white;border-radius:.35rem;cursor:pointer;text-decoration:none}
+button:disabled{cursor:not-allowed;background:#e6ece8;border-color:#c3d0c7;color:#4b5953}
+.quiet{background:white;color:var(--blue)}
+:focus-visible{outline:3px solid #a6550d;outline-offset:3px}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,main,footer{width:min(100% - 2rem,77rem);margin:auto}
+.bar{min-height:4rem;padding:.65rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.3rem}
+.brand{font-weight:800;font-size:1.35rem;letter-spacing:-.045em;color:var(--ink);text-decoration:none}
+.badge,.tag{background:var(--soft);color:#14523e;border-radius:.25rem;padding:.22rem .45rem;font-size:.84rem}
+nav,.actions{display:flex;flex-wrap:wrap;gap:.5rem 1rem}
+nav{margin-left:auto;font-size:.9rem}
+main{padding:1.6rem 0 3rem}
+h1,h2,h3{line-height:1.15;letter-spacing:-.035em;margin:.15em 0 .55em}
+h1{font-size:clamp(2rem,5vw,3.2rem)}
+h2{font-size:clamp(1.45rem,4vw,2rem)}
+h3{font-size:1.12rem}
+p{max-width:78ch;margin:.5em 0 1em}
+.small,figcaption{font-size:.875rem;color:var(--muted)}
+.mono{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+.strong{font-weight:730}
+.rule,#site section+section{margin-top:2rem;border-top:1px solid var(--line);padding-top:1.35rem}
+.scroller{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:.45rem;background:white}
+table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:.6rem .68rem;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--soft);font-size:.84rem;line-height:1.3}
+tbody tr:last-child>*{border-bottom:0}
+.markets td:nth-child(4){min-width:13rem}
+.markets td:nth-child(5){min-width:8.7rem}
+.markets td:last-child{white-space:nowrap}
+.two,.trade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}
+.trade-grid{grid-template-columns:minmax(0,2.3fr) minmax(20rem,1fr)}
+.trade-grid>*{min-width:0}
+.card,figure{background:white;border:1px solid var(--line);border-radius:.5rem;padding:1rem;margin:0}
+.card p:last-child{margin-bottom:0}
+.chart{display:block;width:min(100%,39rem);height:auto;margin:auto}
+.chart text{font-family:system-ui,sans-serif;fill:var(--ink)}
+.chart .grid{stroke:#d5ddd7}
+.chart .path{stroke:var(--blue);stroke-width:3;stroke-dasharray:6 5;fill:none}
+.chart circle{fill:var(--blue);stroke:white;stroke-width:2}
+figcaption{margin-top:.25rem}
+dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.45rem;font-variant-numeric:tabular-nums}
+dt{overflow-wrap:anywhere}
+dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.calc{max-width:35rem}
+.calc input{width:100%;accent-color:var(--blue)}
+.actions{gap:.5rem;margin-top:.65rem}
+.controls{display:flex;flex-wrap:wrap;gap:.65rem}
+.controls label{display:grid;gap:.1rem}
+.controls input{width:6.5rem}
+input:not([type=range]),select{padding:.35rem;border:1px solid #87998d;border-radius:.25rem;background:white;color:var(--ink)}
+details{border-bottom:1px solid var(--line);padding:.65rem 0}
+summary{cursor:pointer;font-weight:650}
+footer{border-top:1px solid var(--line);padding:1rem 0 2rem}
+.selected{background:#edf5ff}
+.skip{position:absolute;left:-100vw}
+.skip:focus{left:.5rem;top:.5rem;z-index:2}
+[hidden]{display:none!important}
+.notice{background:white;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:.35rem;padding:.6rem .8rem;margin:.75rem 0}
+@media(max-width:950px){.trade-grid{grid-template-columns:minmax(0,1fr)}nav{margin-left:0}}
+@media(max-width:600px){.two{grid-template-columns:1fr}.bar,main,footer{width:calc(100% - 1.25rem)}th,td{padding:.48rem}.comparison td{min-width:9rem}.card,figure{padding:.68rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar">
+  <a class="brand" id="brand" href="./">Afterclose</a>
+  <span class="badge">Base Sepolia testnet · No real value</span>
+  <nav id="nav" aria-label="Primary navigation"></nav>
+</div></header>
+<main id="main">
+<noscript>Enable JavaScript to view markets and use the demo.</noscript>
+
+<section id="markets">
+  <h1 id="market-heading">Markets</h1>
+  <p class="strong">Mock NVDAc · Base Sepolia · No value</p>
+  <p id="market-intro">Prepaid call and put options on one mock stock token. Each sold lot has its delivery asset reserved before purchase. Exercise before expiry to exchange tokens at the fixed strike.</p>
+  <div id="market-layout">
+    <div>
+      <div id="market-table"></div>
+      <p id="market-status" class="small strong" role="status">Reading Base Sepolia…</p>
+      <p class="small">A lot is one whole mock token. The demo started with 10 funded lots per side. Fillable lots count what can be bought under the current ask and backing; they do not measure broader market depth. Maker asks last up to 300 seconds.</p>
+    </div>
+    <aside id="ticket" class="card" hidden>
+      <h2>Ticket</h2>
+      <div class="controls">
+        <label>Series<select id="series"><option value="1">CALL</option><option value="2">PUT</option></select></label>
+        <label>Lots<input id="lots" inputmode="numeric" value="1" maxlength="18" autocomplete="off"></label>
+      </div>
+      <p id="mode" class="small strong"></p>
+      <dl id="ticket-values"></dl>
+      <p class="small">The example premium is fixed for this demo. The 55% annual-volatility ATM assumption is our own pricing design choice. Gas is paid separately. Buying and exercising can each require a token approval.</p>
+      <p class="small"><strong>Testnet only. Not available to U.S. persons.</strong></p>
+      <label class="small"><input id="eligible" type="checkbox"> I confirm I am not a U.S. person.</label>
+      <div class="actions">
+        <button id="connect">Connect wallet</button>
+        <button id="switch" class="quiet" hidden>Switch to Base Sepolia</button>
+        <button id="buy" disabled>Buy lots</button>
+        <button id="exercise" class="quiet" disabled>Exercise lots</button>
+      </div>
+      <p id="wallet-status" class="small">No wallet connected.</p>
+      <p id="tx-status" class="small" role="status"></p>
+      <a id="receipt" class="small" target="_blank" rel="noopener noreferrer" hidden>View transaction</a>
+      <div class="notice small">
+        <strong>No Mock USDC yet?</strong> Mock USDC is a valueless test token whose mint is open on this testnet.
+        <button id="faucet" class="quiet" type="button" disabled>Get demo mUSDC</button>
+        <span id="faucet-status" class="small" role="status"></span>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="positions" class="rule" hidden>
+  <h2>Positions</h2>
+  <p id="position-status" role="status">Connect to read the lots held by your wallet.</p>
+  <div id="position-table"></div>
+  <p class="small" id="wallet-balances"></p>
+  <p class="small">An active ask is not required to exercise a position. No price feed is read during the swap.</p>
+</section>
+
+<div id="site" hidden>
+  <section id="weekend" class="rule">
+    <h2>The weekend, in one call</h2>
+    <figure>
+      <svg class="chart" viewBox="0 0 440 216" role="img" aria-labelledby="chart-title chart-desc">
+        <title id="chart-title">Illustrative mock token price</title>
+        <desc id="chart-desc">Reference 100, Saturday 75, before expiry 112 Mock USDC per whole token. Three hypothetical points.</desc>
+        <text x="10" y="18" font-size="14">Mock USDC per whole token</text>
+        <path class="grid" d="M46 56H426M46 116H426M46 176H426"/>
+        <g font-size="12" text-anchor="end"><text x="40" y="60">110</text><text x="40" y="120">90</text><text x="40" y="180">70</text></g>
+        <path class="path" d="M81 86L220 161L366 50"/>
+        <circle cx="81" cy="86" r="5"/><circle cx="220" cy="161" r="5"/><circle cx="366" cy="50" r="5"/>
+        <g font-size="16" font-weight="700" text-anchor="middle"><text x="81" y="74">100</text><text x="220" y="149">75</text><text x="366" y="38">112</text></g>
+        <g font-size="14" text-anchor="middle"><text x="81" y="200">Reference</text><text x="220" y="200">Saturday</text><text x="366" y="200">Before expiry</text></g>
+      </svg>
+      <figcaption>Three hypothetical prices. The lines connect the checkpoints; they show neither actual trades nor live marks.</figcaption>
+    </figure>
+    <div class="two" style="margin-top:1rem">
+      <article class="card">
+        <h3>U.S. shares · 32.5 h/week</h3>
+        <p><b>Friday.</b> The regular share session closes.</p>
+        <p><b>Saturday.</b> The regular share market is closed.</p>
+        <p><b>Next regular session.</b> Shares ordinarily reopen Monday, subject to holidays.</p>
+      </article>
+      <article class="card">
+        <h3>On-chain token markets · 168 h/week</h3>
+        <p><b>At entry.</b> The reference price is 100 Mock USDC. You buy one prepaid call with a 100.00 strike and a 1.99 premium.</p>
+        <p><b>At 75.</b> A hypothetical leveraged long perp is liquidated when its venue’s mark crosses its liquidation threshold. The prepaid call holder can wait without topping up.</p>
+        <p><b>At 112, before expiry.</b> Pay 100.00 Mock USDC and receive the token. At the example mark, the option has 10.01 Mock USDC of net value after premium, before gas and any sale slippage. Exercise itself does not sell the token.</p>
+      </article>
+    </div>
+    <p>If the call instead expires worthless, the option loss is 1.99 Mock USDC, with gas paid separately. The weekly hours describe regular share sessions and potential on-chain access, not guaranteed liquidity or a live weekend quote.</p>
+  </section>
+
+  <section id="calculator">
+    <h2>Model the call payoff</h2>
+    <div class="card calc">
+      <label for="expected">Expected token price</label> · <output id="price" for="expected">112.00 Mock USDC per token</output>
+      <input id="expected" type="range" min="0" max="15000" value="11200" aria-describedby="calc-note">
+      <dl>
+        <dt>Scenario reference mark</dt><dd>100.00 Mock USDC</dd>
+        <dt>Premium per lot</dt><dd>1.99 Mock USDC</dd>
+        <dt>Option cost</dt><dd>1.99 Mock USDC</dd>
+        <dt>Break-even</dt><dd>101.99 Mock USDC per token</dd>
+        <dt>Maximum option loss</dt><dd>1.99 Mock USDC</dd>
+        <dt class="strong">Modeled net payoff</dt><dd class="strong" id="payoff">+10.01 Mock USDC</dd>
+      </dl>
+    </div>
+    <p id="calc-note">Move the slider to change the expected token price. The premium and maximum option loss stay fixed. This shows intrinsic value less premium for one call lot, before gas and any sale slippage. It is a scenario, not a quote or a time-value estimate.</p>
+    <p>The 1.99 premium is fixed for this demo example. A 55% annual-volatility assumption for at-the-money pricing is our own design choice, not an observed volatility estimate.</p>
+  </section>
+
+  <section id="comparison">
+    <h2>Four ways to take a view</h2>
+    <div id="comparison-table"></div>
+  </section>
+
+  <section id="reserves">
+    <h2>Proof of reserves</h2>
+    <p>Compare each vault's balance with its obligations in the same asset. Obligations include funded unsold lots, sold exercise reserves and outstanding credits, wherever they apply. A positive balance does not guarantee transfer. This check covers the demo escrows only.</p>
+    <h3>Vault collateral and obligations</h3>
+    <p id="reserve-status" class="small strong">Reading vault balances…</p>
+    <div id="reserve-table"></div>
+    <h3>Claimable credits</h3>
+    <p id="credits-status" class="small">Reading credits…</p>
+    <div id="credits-table"></div>
+    <h3>Contract directory</h3>
+    <div id="directory"></div>
+  </section>
+
+  <section id="history">
+    <h2>Exercise history</h2>
+    <button id="refresh-history" class="quiet">Refresh history</button>
+    <p id="history-status" role="status">Checking exercise events…</p>
+    <p id="history-scope" class="small"></p>
+    <div id="history-table"></div>
+  </section>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+    <details><summary>Can the maker take my backing?</summary><p>Sold lots are reserved until exercise or expiry. The reserve panel shows what the vault holds and owes. It cannot guarantee that either asset will transfer.</p></details>
+    <details><summary>Can the issuer freeze the escrow or change the token?</summary><p>The underlying token standard gives the issuer powers to pause features, mint tokens, burn tokens and seize tokens. A transfer pause or seizure can prevent delivery even if the terms of the option have not changed. The demo does not promise an expiry extension or recovery.</p></details>
+    <details><summary>Can an expired quote or stale mark stop exercise?</summary><p>Neither changes a position you already hold. Exercise uses fixed token quantities and no price feed. It must confirm before expiry, and both transfers must succeed.</p></details>
+    <details><summary>What do I need at exercise?</summary><p>For a call, deliver the strike in Mock USDC and receive the token. For a put, deliver the token and receive the strike in Mock USDC. Have testnet gas and enough of the input asset.</p></details>
+    <details><summary>Who sets the premium and who pays the fee?</summary><p>The maker posts the ask. The fixed demo premium is 1.99 Mock USDC per lot. Our own at-the-money pricing design uses a 55% annual-volatility assumption. The buyer pays exactly the premium; 10 bps is deducted from that amount as a protocol credit, and the maker is credited the remainder. Gas is separate.</p></details>
+    <details><summary>Can I lose more than the premium?</summary><p>The standalone buyer’s maximum option loss is the premium. Gas is separate. That limit does not cover the token after delivery, a separate holding, or the maker’s exposure.</p></details>
+    <details><summary>Can I sell instead of exercising, or rely on auto-exercise?</summary><p>There is no secondary market in the app. A transferable receipt does not guarantee an exit. The app does not exercise for you; exercise rights end at the cutoff.</p></details>
+    <details><summary>Is this a real stock position?</summary><p>No. These mock tokens have no real value and confer no ownership, voting or dividend rights.</p></details>
+  </section>
+
+  <section id="not-live">
+    <h2>What is not live yet</h2>
+    <ul>
+      <li>Mainnet trading, real assets or additional underlyings</li>
+      <li>Pooled maker vaults, yield products or pre-IPO options</li>
+      <li>A secondary market or AMM</li>
+      <li>Automated weekend quoting or auto-exercise</li>
+      <li>Independent audits, external maker participation or demonstrated liquidity</li>
+      <li>Sell-back to the vault (there is no bid side) and multiple strikes per side (one immutable term set per series)</li>
+      <li>A developer SDK or hosted read API (the contract addresses and explorer links below are the interface)</li>
+    </ul>
+  </section>
+
+  <section id="divergence">
+    <h2>How the implementation differs from the reference</h2>
+    <p>Roster Finance is the mechanism reference. Afterclose is an independent EVM demo.</p>
+    <div id="divergence-table"></div>
+    <p class="small">Roster's homepage describes fees on top of the premium while its fee documentation says the premium is all the buyer pays. We take the documented reading: the buyer pays exactly the premium and 10 bps is deducted from it as a protocol credit.</p>
+  </section>
+
+  <section id="rights" class="rule">
+    <h2>Rights and access</h2>
+    <p><strong>Testnet only. Not available to U.S. persons.</strong> No real-asset trading is offered. The mock tokens and options confer no ownership of shares, no voting rights and no dividend rights. The exercise right concerns only the stated mock-token swap. Source verification does not constitute an audit.</p>
+    <p class="small">Participants must be 18 or older and not subject to OFAC sanctions. The contracts are unaudited; the issuer of the underlying token can pause, mint, burn or seize tokens; Base Sepolia can be unavailable; the mock token is not a share and its price need not track any real stock; an issuer multiplier change does not alter raw option terms.</p>
+  </section>
+</div>
+</main>
+<footer>Afterclose · Base Sepolia testnet · <a id="other" href="./">Open trading app</a></footer>
+
+<script type="module">
+// Shared entry for both surfaces. Serve this file as index.html at the site root (main site)
+// and as app/index.html (trading app). ?surface=app forces the app on any path.
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const hostApp = location.hostname.startsWith('app.');
+const pathApp = /\/app(\/|\/index\.html)?$/.test(location.pathname);
+const app = hostApp || pathApp || params.get('surface') === 'app';
+
+function siteRoot(){
+  let p = location.pathname.replace(/index\.html$/, '');
+  if (p.endsWith('/')) p = p.slice(0, -1);
+  if (p.endsWith('/app')) p = p.slice(0, -4);
+  return (p || '') + '/';
+}
+function route(isApp, hash, id){
+  const url = new URL(location.href);
+  if (hostApp) {
+    url.hostname = (isApp ? 'app.' : '') + url.hostname.replace(/^app\./, '');
+    url.pathname = '/';
+    url.search = '';
+  } else {
+    const root = siteRoot();
+    url.pathname = isApp ? root + 'app/' : root;
+    url.search = '';
+  }
+  if (id) url.searchParams.set('series', id);
+  url.hash = hash || '';
+  return url.href;
+}
+
+const STOCK = 'Mock NVDAc · Base Sepolia · No value', QUOTE = 'Mock USDC';
+const A = {
+  stock: '0x63480f9F4624F5C41E4845A95A8a0d6754Ed4507',
+  quote: '0x7f90599B2aE324Df21A2Ac531487C40B980d0f04',
+  factory: '0xC0c910Ec8177A4A5C8bdb792cd42f94921c37A68',
+  positions: '0x9411589E5F9C8c4dBf1617B561C98eA9D85e6ee4'
+};
+const book = [
+  { id: 1, side: 0, name: 'CALL', address: '0x11e926Ba77F7af352af7C90F61310e39C7eAb44d', from: 69296588n },
+  { id: 2, side: 1, name: 'PUT', address: '0x55fe55068F83cf0E75B3589BFe656A5AEBbBbF3C', from: 69296597n }
+];
+const ISO = '2026-12-12T01:52:55Z', EXPIRY = BigInt(Date.parse(ISO) / 1000);
+const LOT = 100000000n, STRIKE = 100000000n, PREMIUM = 1990000n, REFERENCE = 100000000n;
+const RPC = 'https://sepolia.base.org', EXPLORER = 'https://base-sepolia.blockscout.com';
+const chain = {
+  id: 84532, name: 'Base Sepolia',
+  nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+  rpcUrls: { default: { http: [RPC] } },
+  contracts: { multicall3: { address: '0xca11bde05977b3631167028862be2a173976ca11' } }
+};
+const eq = (a, b) => a?.toLowerCase() === b?.toLowerCase();
+const min = (a, b) => a < b ? a : b;
+
+const integer = n => n.toLocaleString('en-US');
+function units(n, d, places = 0){
+  const abs = n < 0n ? -n : n, scale = 10n ** BigInt(d);
+  const fraction = (abs % scale).toString().padStart(d, '0').replace(/0+$/, '').padEnd(places, '0');
+  return `${n < 0n ? '−' : ''}${abs / scale}${fraction ? '.' + fraction : ''}`;
+}
+const money = n => `${units(n, 6, 2)} ${QUOTE}`;
+const stock = n => `${units(n, 8)} whole token${n === LOT ? '' : 's'} (${STOCK})`;
+const settlement = (s, n) => s.side === 0 ? [money(n * STRIKE), stock(n * LOT)] : [stock(n * LOT), money(n * STRIKE)];
+function node(tag, text, cls){ const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function link(label, href, external = false){ const e = node('a', label); e.href = href; if (external){ e.target = '_blank'; e.rel = 'noopener noreferrer'; } return e; }
+const addressLink = (label, addr) => link(label, `${EXPLORER}/address/${addr}`, true);
+const txLink = hash => `${EXPLORER}/tx/${hash}`;
+function set(id, text){ if ($(id).textContent !== text) $(id).textContent = text; }
+function grid(parent, label, cols, rows, cls = ''){
+  const wrap = node('div', null, 'scroller'), t = node('table', null, cls);
+  wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', label);
+  const head = t.createTHead().insertRow(), body = t.createTBody();
+  for (const col of cols){ const th = node('th', col); th.scope = 'col'; head.append(th); }
+  for (const row of rows){
+    const tr = body.insertRow();
+    row.forEach((item, i) => {
+      const cell = node(i === 0 ? 'th' : 'td');
+      if (i === 0) cell.scope = 'row';
+      cell.append(item instanceof Node ? item : String(item));
+      tr.append(cell);
+    });
+  }
+  wrap.append(t); $(parent).replaceChildren(wrap); return body;
+}
+
+let viem, client, vaultAbi, tokenAbi, posAbi, factoryAbi, exerciseEvent;
+let marketBlock, firstSeen = 0, snapshot = null, refreshing = false, attempted = false;
+let selected = params.get('series') === '2' ? 2 : 1;
+const choose = (id, focus = false) => {
+  selected = id; $('series').value = String(id);
+  const url = new URL(location.href);
+  url.searchParams.set('series', id);
+  if (focus) url.hash = 'ticket';
+  history.replaceState(null, '', url);
+  render(); if (focus) $('series').focus();
+};
+
+// Surface chrome
+$('site').hidden = app;
+$('ticket').hidden = !app;
+$('positions').hidden = !app;
+$('market-intro').hidden = app;
+$('market-heading').textContent = app ? 'Live markets' : 'Markets';
+$('series').value = String(selected);
+if (app) $('market-layout').className = 'trade-grid';
+$('brand').href = route(false, 'markets');
+const other = app ? ['Main site', route(false, 'markets')] : ['Open trading app', route(true, 'markets')];
+const menu = app
+  ? [['Markets', '#markets'], ['Positions', '#positions'], ['How it works', route(false, 'weekend')], ['Reserves', route(false, 'reserves')], ['Exercise history', route(false, 'history')], ['Rights', route(false, 'rights')]]
+  : [['Markets', '#markets'], ['The weekend', '#weekend'], ['Reserves', '#reserves'], ['FAQ', '#faq'], other];
+$('nav').append(...menu.map(([text, href]) => link(text, href)));
+$('other').textContent = other[0]; $('other').href = other[1];
+
+// Markets table
+const marketRows = grid('market-table', 'Mock options markets',
+  ['Side', 'Lot (raw units)', 'Strike per lot', 'Expiry (UTC)', 'Best ask per lot', 'Fillable lots', 'Vault', 'Action'],
+  book.map(s => {
+    const label = s.side === 0 ? 'call' : 'put';
+    const action = app ? node('button', `Select ${label}`, 'quiet') : link(`Open ${label} ticket`, route(true, 'ticket', s.id));
+    if (app){ action.type = 'button'; action.onclick = () => choose(s.id, true); }
+    return [s.name, integer(LOT), money(STRIKE), ISO, 'Checking…', 'Unavailable', addressLink(`${s.name} vault`, s.address), action];
+  }), 'markets').rows;
+
+function estimatedTime(block, seen){ return block.timestamp + BigInt(Math.floor(Math.max(0, performance.now() - seen) / 1000)); }
+function liveTime(){ return marketBlock ? estimatedTime(marketBlock, firstSeen) : BigInt(Math.floor(Date.now() / 1000)); }
+function age(seconds){ return `${seconds / 86400n}d ${seconds / 3600n % 24n}h ${seconds / 60n % 60n}m ${seconds % 60n}s`; }
+function state(s, now){
+  if (now >= EXPIRY) return { label: 'Series expired', depth: 0n, active: false };
+  if (!s) return { label: attempted ? 'Market data unavailable' : 'Checking…', depth: null, active: false };
+  if (!s.price || now >= s.quoteEnd) return { label: 'No active quote', depth: 0n, active: false };
+  if (!s.backed) return { label: 'Backing shortfall', depth: 0n, active: false };
+  if (!s.unsold) return { label: 'No funded lots available', depth: 0n, active: false };
+  return { label: `${money(s.price)} · ${min(s.quoteEnd, EXPIRY) - now} s left`, depth: s.unsold, active: true };
+}
+function render(){
+  const now = liveTime(), fresh = snapshot && performance.now() - firstSeen < 30000;
+  set('market-status', fresh ? `Base Sepolia · Block ${integer(marketBlock.number)}` : attempted ? 'Market data unavailable.' : 'Reading Base Sepolia…');
+  for (const [i, s] of book.entries()){
+    const row = marketRows[i], active = state(fresh ? snapshot[i] : null, now);
+    row.classList.toggle('selected', app && s.id === selected);
+    const values = [`${ISO} · ${now < EXPIRY ? age(EXPIRY - now) : 'Expired'}`, active.label, active.depth === null ? 'Unavailable' : integer(active.depth)];
+    values.forEach((text, j) => { if (row.cells[j + 3].textContent !== text) row.cells[j + 3].textContent = text; });
+  }
+  if (app) renderTicket(fresh ? snapshot : null, now);
+  else if (!fresh && attempted){ set('reserve-status', 'Reserve data unavailable.'); $('reserve-table').replaceChildren(); }
+}
+
+// Contract reads
+const numeric = ['seriesId', 'underlyingPerLot', 'strikePerLot', 'expiry', 'quotePrice', 'quoteExpiresAt', 'quoteVersion', 'fundedInventory', 'soldReserve', 'underlyingCreditsTotal', 'quoteCreditsTotal'];
+const addresses = ['factory', 'positions', 'underlying', 'quote', 'maker', 'protocolFeeCollector'];
+const request = (address, abi, functionName, args = []) => ({ address, abi, functionName, args });
+
+async function readVault(s, blockNumber){
+  const keys = [...numeric, ...addresses, 'side', 'isBacked'];
+  const data = await client.multicall({
+    blockNumber, allowFailure: false,
+    contracts: [
+      ...keys.map(k => request(s.address, vaultAbi, k)),
+      request(A.stock, tokenAbi, 'balanceOf', [s.address]),
+      request(A.quote, tokenAbi, 'balanceOf', [s.address]),
+      request(A.factory, factoryAbi, 'seriesVault', [BigInt(s.id)])
+    ]
+  });
+  const v = Object.fromEntries(keys.map((k, i) => [k, data[i]]));
+  if (v.seriesId !== BigInt(s.id) || v.side !== s.side || v.expiry !== EXPIRY || v.strikePerLot !== STRIKE ||
+      v.underlyingPerLot !== LOT || !eq(v.factory, A.factory) || !eq(v.positions, A.positions) ||
+      !eq(v.underlying, A.stock) || !eq(v.quote, A.quote) || !eq(data.at(-1), s.address))
+    throw Error('Unexpected deployed series terms');
+  const collateral = v.fundedInventory + v.soldReserve;
+  const stockOwes = v.underlyingCreditsTotal + (s.side === 0 ? collateral * LOT : 0n);
+  const quoteOwes = v.quoteCreditsTotal + (s.side === 1 ? collateral * STRIKE : 0n);
+  const stockBalance = data.at(-3), quoteBalance = data.at(-2);
+  return {
+    ...s, price: v.quotePrice, quoteEnd: v.quoteExpiresAt, version: v.quoteVersion,
+    unsold: v.fundedInventory, sold: v.soldReserve, maker: v.maker, feeCollector: v.protocolFeeCollector,
+    backed: v.isBacked && stockBalance >= stockOwes && quoteBalance >= quoteOwes,
+    reserves: [[STOCK, stockBalance, stockOwes], [QUOTE, quoteBalance, quoteOwes]]
+  };
+}
+async function refresh(){
+  if (refreshing) return;
+  refreshing = true;
+  try {
+    const block = await client.getBlock({ blockTag: 'latest' }), seen = performance.now();
+    const next = await Promise.all(book.map(s => readVault(s, block.number)));
+    if (marketBlock?.number !== block.number) firstSeen = seen;
+    marketBlock = block; snapshot = next; attempted = true;
+    if (app) void loadPositions(block.number);
+    else if (performance.now() - firstSeen < 30000){ void drawReserves(next, block.number); void loadHistory(); }
+  } catch (error){ console.warn(error); attempted = true; snapshot = null; }
+  finally { refreshing = false; render(); }
+}
+
+async function drawReserves(series, block){
+  set('reserve-status', `Base Sepolia block ${integer(block)}`);
+  grid('reserve-table', 'Vault collateral and obligations',
+    ['Series', 'Maker', 'Funded unsold lots', 'Sold reserve lots', 'Asset', 'Vault balance (raw)', 'Obligations (raw)', 'Surplus / shortfall (raw)'],
+    series.flatMap(s => s.reserves.map(([label, balance, owes]) => {
+      const maker = addressLink(s.maker, s.maker); maker.className = 'mono small';
+      return [s.name, maker, integer(s.unsold), integer(s.sold), label, integer(balance), integer(owes),
+        `${balance < owes ? 'Shortfall' : 'Surplus'}: ${integer(balance >= owes ? balance - owes : owes - balance)}`];
+    })));
+  try {
+    const rows = [];
+    for (const s of series){
+      const d = await client.multicall({
+        blockNumber: block, allowFailure: false,
+        contracts: [
+          request(s.address, vaultAbi, 'quoteCredits', [s.maker]),
+          request(s.address, vaultAbi, 'underlyingCredits', [s.maker]),
+          request(s.address, vaultAbi, 'quoteCredits', [s.feeCollector]),
+          request(s.address, vaultAbi, 'underlyingCredits', [s.feeCollector])
+        ]
+      });
+      const maker = addressLink(s.maker, s.maker); maker.className = 'mono small';
+      const collector = addressLink(s.feeCollector, s.feeCollector); collector.className = 'mono small';
+      rows.push([s.name, 'Maker', maker, money(d[0]), stock(d[1])]);
+      rows.push([s.name, 'Protocol fee collector', collector, money(d[2]), stock(d[3])]);
+    }
+    set('credits-status', `Base Sepolia block ${integer(block)}`);
+    grid('credits-table', 'Claimable credits', ['Series', 'Account', 'Address', 'Quote credit', 'Underlying credit'], rows);
+  } catch (error){ console.warn(error); set('credits-status', 'Credit data unavailable.'); $('credits-table').replaceChildren(); }
+}
+
+// Exercise history (Blockscout indexed logs)
+let historyBusy = false;
+async function loadHistory(){
+  if (!client || historyBusy) return;
+  historyBusy = true; $('refresh-history').disabled = true;
+  set('history-status', 'Checking exercise events…'); set('history-scope', ''); $('history-table').replaceChildren();
+  try {
+    const get = async url => {
+      const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      if (!response.ok) throw Error(`Explorer returned HTTP ${response.status}`);
+      return response.json();
+    };
+    const head = await get(`${EXPLORER}/api/v2/blocks`);
+    const block = BigInt(head.items[0].height), topic = viem.toEventSelector(exerciseEvent);
+    if (block < book.at(-1).from) throw Error('Explorer has not indexed both vaults');
+    const pages = await Promise.all(book.map(async s => {
+      const root = `${EXPLORER}/api/v2/addresses/${s.address}/logs`, events = [];
+      let url = root;
+      for (let pageIndex = 0; url && pageIndex < 50; pageIndex++){
+        const page = await get(url);
+        for (const row of page.items){
+          const height = BigInt(row.block_number);
+          if (height < s.from || !row.topics?.[0] || row.topics[0].toLowerCase() !== topic.toLowerCase()) continue;
+          const decoded = viem.decodeEventLog({ abi: [exerciseEvent], data: row.data, topics: row.topics });
+          if (decoded.args.seriesId !== BigInt(s.id)) throw Error('Unexpected series in exercise log');
+          events.push({ address: s.address, args: decoded.args, blockNumber: height, logIndex: row.index, transactionHash: row.transaction_hash });
+        }
+        url = page.next_page_params ? `${root}?${new URLSearchParams(page.next_page_params)}` : null;
+      }
+      if (url) throw Error('Explorer scan incomplete');
+      return events;
+    }));
+    const logs = pages.flat();
+    logs.sort((a, b) => a.blockNumber === b.blockNumber ? b.logIndex - a.logIndex : a.blockNumber > b.blockNumber ? -1 : 1);
+    set('history-status', logs.length ? 'Confirmed exercises' : 'No exercises recorded yet.');
+    set('history-scope', `Confirmed exercise events only, from each vault’s deployment through block ${integer(block)}. Rejected signatures, simulations and reverted transactions are excluded.`);
+    if (logs.length) grid('history-table', 'Confirmed exercises', ['Series', 'Lots', 'Holder pays', 'Holder receives', 'Block', 'Transaction'],
+      logs.map(log => {
+        const s = book.find(item => eq(item.address, log.address));
+        return [s.name, integer(log.args.lots), ...settlement(s, log.args.lots), integer(log.blockNumber), link('View transaction', txLink(log.transactionHash), true)];
+      }));
+  } catch (error){ console.warn(error); set('history-status', 'Exercise history unavailable.'); }
+  finally { historyBusy = false; $('refresh-history').disabled = false; }
+}
+
+// Main-site static tables and calculator
+if (!app){
+  const contracts = [[STOCK, A.stock], [QUOTE, A.quote], ['SeriesFactory', A.factory], ['Positions (ERC-1155)', A.positions], ...book.map(s => [`${s.name} vault · Series ${s.id}`, s.address])];
+  grid('directory', 'Contract directory', ['Contract', 'Address and Blockscout', 'Verified source'], contracts.map(([label, a]) => {
+    const address = addressLink(a, a); address.className = 'mono small';
+    return [label, address, link('Sourcify', `https://sourcify.dev/#/lookup/84532/${a}`, true)];
+  }));
+  grid('comparison-table', 'Four ways to take a view', ['Product', 'Exposure', 'Margin and carry', 'Delivery and timing'], [
+    ['Stock perp', 'Leveraged price exposure', 'Mark-based liquidation; funding may apply', 'Usually no stock-token delivery; hours and depth vary by venue'],
+    ['Leveraged stock loop', 'Token holding financed with borrowing', 'Borrow interest and collateral-ratio liquidation', 'You hold tokens and owe debt; exits depend on lending and swap liquidity'],
+    ['Listed long stock option', 'Listed exercise right under exchange terms', 'Fully paid standalone longs generally have no mark-based buyer liquidation', 'Settlement and broker deadlines follow the listed contract and broker rules'],
+    ['Afterclose', 'Prepaid right to exchange fixed amounts of mock tokens', 'No buyer margin, funding payments or price-based liquidation', 'Physical token delivery before expiry; requires exercise inputs, transferable tokens and a working chain']
+  ], 'comparison');
+  grid('divergence-table', 'Implementation comparison', ['Feature', 'Roster Finance, as documented', 'Afterclose'], [
+    ['Chain and receipt', 'Solana; Token-2022 position mint per series', 'Base Sepolia; shared ERC-1155 with one ID per series'],
+    ['Delivery', 'Prefunded early exercise via a fixed token swap without a price read', 'Same exercise principle; fixed raw mock-token quantities in isolated Solidity vaults'],
+    ['Maker setup', 'Treasury, vaults and direct collateralized makers', 'One configured maker per vault for this demo; no pooled vault'],
+    ['Premium', 'Documents volatility, utilization and session as inputs; exact premium equation unpublished', 'Fixed demo ask of 1.99 Mock USDC per lot; the 55% annual-volatility ATM assumption is our own pricing design choice'],
+    ['Expiry under token pause', 'Documentation describes a pause-related expiry extension', 'Fixed cutoff; no promised extension']
+  ], 'comparison');
+  $('expected').oninput = () => {
+    const raw = BigInt($('expected').value) * 10000n, result = (raw > STRIKE ? raw - STRIKE : 0n) - PREMIUM;
+    set('price', `${money(raw)} per token`);
+    set('payoff', `${result > 0n ? '+' : ''}${money(result)}`);
+  };
+  $('refresh-history').onclick = loadHistory;
+}
+
+// Trading app: wallet, ticket, positions
+let provider, account, walletChain, holdings = null, walletEpoch = 0, holdingRead = 0, busy = false, ticketKey = '', gasKey = '', gasText = '';
+const lots = () => /^[0-9]{1,18}$/.test($('lots').value) ? BigInt($('lots').value) : 0n;
+function syncWallet(nextAccount, nextChain){
+  if (account !== nextAccount || walletChain !== nextChain){
+    account = nextAccount; walletChain = nextChain; walletEpoch += 1; holdings = null;
+    set('position-status', account ? 'Reading positions…' : 'Connect to read the lots held by your wallet.');
+    $('position-table').replaceChildren(); set('wallet-balances', '');
+  }
+  set('wallet-status', account ? (walletChain === chain.id ? `Connected: ${account}` : 'Switch your wallet to Base Sepolia (84532).') : 'No wallet connected.');
+  $('connect').hidden = Boolean(account);
+  $('switch').hidden = !account || walletChain === chain.id;
+  if (account && client) void loadPositions();
+  render();
+}
+function drawPositions(){
+  if (!holdings) return;
+  const active = holdings.some(n => n > 0n);
+  set('position-status', active ? 'Positions held by your wallet' : 'No positions in this wallet.');
+  if (!active){ $('position-table').replaceChildren(); return; }
+  const expired = liveTime() >= EXPIRY;
+  grid('position-table', 'Positions', ['Series', 'Lots held', 'Exercise status', 'Action'], book.filter((_, i) => holdings[i] > 0n).map(s => {
+    const button = node('button', 'Use ticket', 'quiet');
+    button.type = 'button'; button.onclick = () => choose(s.id, true);
+    return [s.name, integer(holdings[s.id - 1]), expired ? 'Expired receipt. No exercise rights.' : 'Before expiry', button];
+  }));
+}
+async function loadPositions(blockNumber){
+  if (!account || !client) return;
+  const order = ++holdingRead, epoch = walletEpoch, holder = account;
+  try {
+    const [lotsHeld, balances] = await Promise.all([
+      client.multicall({ blockNumber, allowFailure: false, contracts: book.map(s => request(A.positions, posAbi, 'balanceOf', [holder, BigInt(s.id)])) }),
+      client.multicall({ blockNumber, allowFailure: false, contracts: [
+        request(A.quote, tokenAbi, 'balanceOf', [holder]),
+        request(A.stock, tokenAbi, 'balanceOf', [holder]),
+        request(A.quote, tokenAbi, 'allowance', [holder, book[0].address]),
+        request(A.stock, tokenAbi, 'allowance', [holder, book[1].address])
+      ]})
+    ]);
+    if (order === holdingRead && epoch === walletEpoch){
+      holdings = lotsHeld; drawPositions();
+      set('wallet-balances', `Wallet balances · ${money(balances[0])} · ${units(balances[1], 8)} whole mock tokens · approvals: ${money(balances[2])} to the CALL vault, ${units(balances[3], 8)} whole tokens to the PUT vault.`);
+      render();
+    }
+  } catch (error){
+    if (order === holdingRead && epoch === walletEpoch){
+      holdings = null; $('position-table').replaceChildren();
+      set('position-status', 'Position data unavailable.'); render();
+    }
+  }
+}
+function feeOn(total){ return total * 10n / 10000n; }
+function renderTicket(fresh, now){
+  const s = book[selected - 1], v = fresh?.[selected - 1], n = lots(), active = state(v, now);
+  set('mode', active.active ? 'Live quote' : 'Example only. No executable ask.');
+  const premium = active.active ? v.price : PREMIUM, total = premium * n;
+  const breakeven = s.side === 0 ? STRIKE + premium : STRIKE - premium;
+  const moveBps = (breakeven - REFERENCE) * 10000n / REFERENCE;
+  const [paid, received] = settlement(s, n);
+  const terms = [
+    ['Premium per lot', money(premium)],
+    ['Option cost', n ? money(total) : '—'],
+    ['Break-even per token', money(breakeven)],
+    ['Maximum option loss', n ? money(total) : '—'],
+    ['At exercise you pay', n ? paid : '—'],
+    ['At exercise you receive', n ? received : '—'],
+    ['Protocol fee · 10 bps, deducted from premium', n ? `${money(feeOn(total))} (maker receives ${money(total - feeOn(total))})` : '—'],
+    ['Move needed from 100.00 mark', `${moveBps > 0n ? '+' : ''}${units(moveBps, 2)}%`],
+    ['Network gas', gasText || 'Paid separately in ETH; shown in your wallet before you confirm']
+  ];
+  if (active.active) terms.push(['Quote version', v.version.toString()]);
+  const key = JSON.stringify(terms);
+  if (key !== ticketKey){ $('ticket-values').replaceChildren(...terms.flatMap(([k, val]) => [node('dt', k), node('dd', val)])); ticketKey = key; }
+  const walletReady = Boolean(account && walletChain === chain.id && $('eligible').checked && !busy && client);
+  $('connect').disabled = busy; $('switch').disabled = busy;
+  $('buy').disabled = !(walletReady && n > 0n && active.active && n <= active.depth);
+  $('exercise').disabled = !(walletReady && n > 0n && now < EXPIRY && holdings && n <= holdings[selected - 1] && v && n <= v.sold);
+  $('faucet').disabled = !(account && walletChain === chain.id && !busy);
+  void estimateGas(s, v, n, active);
+}
+async function estimateGas(s, v, n, active){
+  if (!account || walletChain !== chain.id || !client || !n) { if (gasText){ gasText = ''; ticketKey = ''; render(); } return; }
+  const key = `${s.id}:${n}:${account}:${active.active ? v.version : 'x'}`;
+  if (key === gasKey) return;
+  gasKey = key;
+  try {
+    const call = active.active
+      ? { address: s.address, abi: vaultAbi, functionName: 'buy', args: [n, v.version, v.price * n, min(v.quoteEnd, EXPIRY)], account }
+      : { address: s.address, abi: vaultAbi, functionName: 'exercise', args: [n], account };
+    const [gas, block] = await Promise.all([client.estimateContractGas(call), client.getBlock({ blockTag: 'latest' })]);
+    const price = block.baseFeePerGas ?? 0n;
+    gasText = `≈ ${units(gas * price, 18, 8)} ETH estimated at block ${integer(block.number)}`;
+  } catch { gasText = 'Estimate unavailable; shown in your wallet before you confirm'; }
+  ticketKey = '';
+  render();
+}
+const notify = text => set('tx-status', text);
+const userError = message => Object.assign(Error(message), { display: true });
+function rejected(error){
+  return error?.code === 4001 || error?.name === 'UserRejectedRequestError' ||
+    error?.walk?.(e => e.code === 4001 || e.name === 'UserRejectedRequestError')?.code === 4001;
+}
+function report(error){
+  if (error.display) notify(error.message);
+  else if (rejected(error)) notify('Transaction was rejected in the wallet.');
+  else { console.warn(error); notify('Transaction could not be prepared. Check your wallet, balances, token transfer policy and network, then try again.'); }
+}
+async function connect(){
+  if (busy) return;
+  provider = window.ethereum;
+  if (!provider){ set('wallet-status', 'No injected wallet found. Open this page in a wallet-enabled browser.'); return; }
+  busy = true; notify(''); render();
+  try {
+    const [address] = await provider.request({ method: 'eth_requestAccounts' });
+    const id = Number(await provider.request({ method: 'eth_chainId' }));
+    provider.removeListener?.('accountsChanged', onAccounts); provider.removeListener?.('chainChanged', onChain); provider.removeListener?.('disconnect', onDisconnect);
+    provider.on?.('accountsChanged', onAccounts); provider.on?.('chainChanged', onChain); provider.on?.('disconnect', onDisconnect);
+    syncWallet(address, id);
+  } catch (error){ report(error); } finally { busy = false; render(); }
+}
+const onAccounts = accounts => syncWallet(accounts[0], walletChain);
+const onChain = id => syncWallet(account, Number(id));
+const onDisconnect = () => syncWallet(undefined, undefined);
+async function switchChain(){
+  if (busy) return; busy = true; notify(''); render();
+  try {
+    const chainId = `0x${chain.id.toString(16)}`;
+    try { await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] }); }
+    catch (error){
+      if (error.code !== 4902) throw error;
+      await provider.request({ method: 'wallet_addEthereumChain', params: [{ chainId, chainName: chain.name, nativeCurrency: chain.nativeCurrency, rpcUrls: [RPC], blockExplorerUrls: [EXPLORER] }] });
+      await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
+    }
+    syncWallet(account, Number(await provider.request({ method: 'eth_chainId' })));
+  } catch (error){ report(error); } finally { busy = false; render(); }
+}
+async function checkWallet(epoch, holder){
+  const [[current], id] = await Promise.all([provider.request({ method: 'eth_accounts' }), provider.request({ method: 'eth_chainId' })]);
+  if (epoch !== walletEpoch || !eq(current, holder) || Number(id) !== chain.id) throw userError('The wallet account or network changed.');
+  if (!$('eligible').checked) throw userError('Confirm eligibility before transacting.');
+}
+function checkQuote(shown, current, now, n){
+  if (!shown || shown.version !== current.version || shown.price !== current.price || shown.quoteEnd !== current.quoteEnd) throw userError('The quote changed. Review the ticket before retrying.');
+  const status = state(current, now);
+  if (!status.active) throw userError(status.label);
+  if (n > status.depth) throw userError('Not enough fillable lots.');
+}
+async function transact(kind){
+  if (busy || !client || !account || walletChain !== chain.id) return;
+  const holder = account, epoch = walletEpoch, s = book[selected - 1], shown = snapshot?.[selected - 1], n = lots();
+  if (!n){ notify('Enter a positive whole number of lots.'); return; }
+  busy = true; notify(''); $('receipt').hidden = true; render();
+  try {
+    await checkWallet(epoch, holder);
+    const block = await client.getBlock({ blockTag: 'latest' }), seen = performance.now();
+    const current = await readVault(s, block.number), now = estimatedTime(block, seen);
+    if (now >= EXPIRY) throw userError('Series expired');
+    if (kind === 'buy') checkQuote(shown, current, now, n);
+    else {
+      const balance = await client.readContract({ ...request(A.positions, posAbi, 'balanceOf', [holder, BigInt(s.id)]), blockNumber: block.number });
+      if (n > balance || n > current.sold) throw userError('Not enough position lots.');
+    }
+    const token = kind === 'buy' || s.side === 0 ? A.quote : A.stock;
+    const amount = kind === 'buy' ? current.price * n : (s.side === 0 ? STRIKE : LOT) * n;
+    const [balance, allowance] = await client.multicall({
+      blockNumber: block.number, allowFailure: false,
+      contracts: [request(token, tokenAbi, 'balanceOf', [holder]), request(token, tokenAbi, 'allowance', [holder, s.address])]
+    });
+    if (balance < amount) throw userError('Not enough of the required input asset.');
+    const approval = allowance < amount;
+    const deadline = min(current.quoteEnd, EXPIRY);
+    const call = approval ? request(token, tokenAbi, 'approve', [s.address, amount])
+      : kind === 'buy' ? request(s.address, vaultAbi, 'buy', [n, current.version, amount, deadline])
+      : request(s.address, vaultAbi, 'exercise', [n]);
+    const sim = await client.simulateContract({ ...call, account: holder });
+    if (approval && sim.result !== true) throw userError('Transaction could not be prepared. Check your wallet, balances, token transfer policy and network, then try again.');
+    await checkWallet(epoch, holder);
+    if (selected !== s.id || lots() !== n) throw userError('The ticket changed. Review it before retrying.');
+    if (estimatedTime(block, seen) >= (kind === 'buy' ? deadline : EXPIRY)) throw userError(kind === 'buy' ? 'No active quote' : 'Series expired');
+    notify(approval ? 'Confirm exact token approval in your wallet.' : 'Review the transaction in your wallet.');
+    const wallet = viem.createWalletClient({ chain, transport: viem.custom(provider, { retryCount: 0 }) });
+    const hash = await wallet.writeContract(sim.request);
+    $('receipt').href = txLink(hash); $('receipt').hidden = false;
+    notify(approval ? 'Approval submitted.' : 'Transaction submitted.');
+    let receipt;
+    try { receipt = await client.waitForTransactionReceipt({ hash, timeout: 60000 }); }
+    catch { throw userError('Confirmation unavailable. Check the transaction before retrying.'); }
+    $('receipt').href = txLink(receipt.transactionHash);
+    if (receipt.status !== 'success') throw userError('Transaction reverted. No trade was confirmed.');
+    notify(approval ? 'Approval confirmed. Review the ticket and choose the action again.'
+      : kind === 'buy' ? 'Purchase confirmed. See your positions.' : 'Exercise confirmed. See your updated positions.');
+    if (!approval && epoch === walletEpoch) await loadPositions(receipt.blockNumber);
+  } catch (error){ report(error); } finally { busy = false; render(); void refresh(); }
+}
+async function faucet(){
+  if (busy || !client || !account || walletChain !== chain.id) return;
+  const holder = account, epoch = walletEpoch;
+  busy = true; notify(''); set('faucet-status', ''); render();
+  try {
+    const amount = 1000n * 1000000n;
+    const sim = await client.simulateContract({ address: A.quote, abi: tokenAbi, functionName: 'mint', args: [holder, amount], account: holder });
+    await checkWallet(epoch, holder);
+    set('faucet-status', `Minting 1,000 valueless Mock USDC to ${holder}…`);
+    const wallet = viem.createWalletClient({ chain, transport: viem.custom(provider, { retryCount: 0 }) });
+    const hash = await wallet.writeContract(sim.request);
+    $('receipt').href = txLink(hash); $('receipt').hidden = false;
+    const receipt = await client.waitForTransactionReceipt({ hash, timeout: 60000 });
+    if (receipt.status !== 'success') throw userError('Mock USDC mint reverted. No tokens were minted.');
+    set('faucet-status', 'Mock USDC minted. Balances refresh on the next read.');
+    await loadPositions(receipt.blockNumber);
+  } catch (error){ set('faucet-status', ''); report(error); } finally { busy = false; render(); }
+}
+if (app){
+  $('series').onchange = () => choose(Number($('series').value));
+  $('lots').oninput = render;
+  $('eligible').onchange = render;
+  $('connect').onclick = connect;
+  $('switch').onclick = switchChain;
+  $('buy').onclick = () => transact('buy');
+  $('exercise').onclick = () => transact('exercise');
+  $('faucet').onclick = faucet;
+}
+
+// Startup: render first, then load viem so a blocked CDN does not hide the example ticket.
+render();
+try {
+  viem = await import('https://esm.sh/viem@2.58.10?bundle');
+  client = viem.createPublicClient({ chain, transport: viem.http(RPC, { timeout: 8000, retryCount: 1 }) });
+  vaultAbi = viem.parseAbi([
+    ...numeric.map(k => `function ${k}() view returns (uint256)`),
+    ...addresses.map(k => `function ${k}() view returns (address)`),
+    'function side() view returns (uint8)', 'function isBacked() view returns (bool)',
+    'function quoteCredits(address) view returns (uint256)', 'function underlyingCredits(address) view returns (uint256)',
+    'function buy(uint256 lots, uint256 quoteVersion, uint256 maxTotalPremium, uint256 deadline)',
+    'function exercise(uint256 lots)',
+    ...['Expired', 'QuoteNotSet', 'QuoteExpired', 'DeadlinePassed', 'StaleQuoteVersion', 'BackingShort', 'OverBuy', 'InsufficientBalance', 'InsufficientReserve', 'ExceedsMaxPremium'].map(k => `error ${k}()`)
+  ]);
+  tokenAbi = viem.parseAbi([
+    'function balanceOf(address) view returns (uint256)', 'function allowance(address,address) view returns (uint256)',
+    'function approve(address,uint256) returns (bool)', 'function mint(address,uint256)'
+  ]);
+  posAbi = viem.parseAbi(['function balanceOf(address,uint256) view returns (uint256)']);
+  factoryAbi = viem.parseAbi(['function seriesVault(uint256) view returns (address)']);
+  exerciseEvent = viem.parseAbiItem('event Exercised(uint256 indexed seriesId, address indexed holder, uint256 lots, uint256 strikeTotal)');
+  void refresh();
+  if (!app) void loadHistory();
+  setInterval(refresh, 6000);
+} catch (error){
+  console.warn(error); attempted = true;
+  if (!app) set('history-status', 'Exercise history unavailable.');
+}
+setInterval(render, 1000);
+if (location.hash && document.getElementById(location.hash.slice(1))) document.getElementById(location.hash.slice(1)).scrollIntoView();
+</script>
+</body>
+</html>
