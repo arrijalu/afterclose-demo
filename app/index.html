@@ -455,7 +455,8 @@ async function refresh(){
     if (marketBlock?.number !== block.number) firstSeen = seen;
     marketBlock = block; snapshot = next; attempted = true;
     if (app) void loadPositions(block.number);
-    else if (performance.now() - firstSeen < 30000){ void drawReserves(next, block.number); if (!historyLoaded) void loadHistory(); void setBasis(block.number); }
+    else if (performance.now() - firstSeen < 30000){ void drawReserves(next, block.number); if (!historyLoaded) void loadHistory(); }
+    if (performance.now() - firstSeen < 30000) void setBasis(block.number);
   } catch (error){ console.warn(error); attempted = true; snapshot = null; }
   finally { refreshing = false; render(); }
 }
