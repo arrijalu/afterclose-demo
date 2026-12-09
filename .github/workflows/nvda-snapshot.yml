@@ -1,13 +1,21 @@
 name: NVDA market snapshot
 
-# Keeps the analysis chart's fallback data honest and current: the page tries a
-# live CORS relay first, then reads this snapshot from the `data` branch
-# (raw.githubusercontent.com sends Access-Control-Allow-Origin: *).
-# No API key, no account. A failed fetch publishes nothing.
+# Keeps the analysis chart's fallback data honest and current. The page reads
+# CNBC's public quote/chart endpoints first (they send Access-Control-Allow-Origin: *,
+# so the browser can read them with no key, no account and no relay); this snapshot
+# on the `data` branch is the fallback for when CNBC is unreachable. It is served by
+# raw.githubusercontent.com and the jsDelivr mirror, both CORS-open.
+# A failed fetch publishes nothing, so the page keeps showing the previous snapshot
+# with its own fetchedAt stamp rather than inventing candles.
 
 on:
   schedule:
     - cron: '*/15 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/snapshot-nvda.mjs'
+      - '.github/workflows/nvda-snapshot.yml'
   workflow_dispatch:
 
 permissions:
