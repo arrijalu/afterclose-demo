@@ -364,12 +364,13 @@ $('other').textContent = other[0]; $('other').href = other[1];
 
 // Markets table
 const marketRows = grid('market-table', 'Mock options markets',
-  ['Side', 'Lot (raw units)', 'Strike per lot', 'Expiry (UTC)', 'Best ask per lot', 'Fillable lots', 'Vault', 'Action'],
+  ['Side', 'Lot (raw units)', 'Strike per lot', 'Expiry (UTC)', 'Best ask per lot', 'Fillable lots', 'Locked collateral', 'Reference mark', 'Maker', 'Vault', 'Action'],
   book.map(s => {
     const label = s.side === 0 ? 'call' : 'put';
     const action = app ? node('button', `Select ${label}`, 'quiet') : link(`Open ${label} ticket`, route(true, 'ticket', s.id));
     if (app){ action.type = 'button'; action.onclick = () => choose(s.id, true); }
-    return [s.name, integer(LOT), money(STRIKE), ISO, 'Checking…', 'Unavailable', addressLink(`${s.name} vault`, s.address), action];
+    return [s.name, integer(LOT), money(STRIKE), ISO, 'Checking…', 'Unavailable', 'Checking…',
+      'Illustrative 100.00 · no live mark feed', 'Checking…', addressLink(`${s.name} vault`, s.address), action];
   }), 'markets').rows;
 
 function estimatedTime(block, seen){ return block.timestamp + BigInt(Math.floor(Math.max(0, performance.now() - seen) / 1000)); }
@@ -391,6 +392,20 @@ function render(){
     row.classList.toggle('selected', app && s.id === selected);
     const values = [`${ISO} · ${now < EXPIRY ? age(EXPIRY - now) : 'Expired'}`, active.label, active.depth === null ? 'Unavailable' : integer(active.depth)];
     values.forEach((text, j) => { if (row.cells[j + 3].textContent !== text) row.cells[j + 3].textContent = text; });
+    if (fresh && snapshot[i]){
+      const v = snapshot[i];
+      const locked = v.side === 0 ? stock(0n + (v.unsold + v.sold) * LOT) : money((v.unsold + v.sold) * STRIKE);
+      if (row.cells[6].textContent !== locked) row.cells[6].textContent = locked;
+      const makerCell = row.cells[8];
+      if (makerCell.dataset.maker !== v.maker){
+        makerCell.dataset.maker = v.maker;
+        const a = addressLink(`${v.maker.slice(0, 6)}…${v.maker.slice(-4)}`, v.maker); a.className = 'mono small';
+        makerCell.replaceChildren(a);
+      }
+    } else if (!fresh){
+      if (row.cells[6].textContent !== 'Unavailable') row.cells[6].textContent = 'Unavailable';
+      if (row.cells[8].textContent !== 'Unavailable') row.cells[8].textContent = 'Unavailable';
+    }
   }
   if (app) renderTicket(fresh ? snapshot : null, now);
   else if (!fresh && attempted){ set('reserve-status', 'Reserve data unavailable.'); $('reserve-table').replaceChildren(); }
@@ -615,6 +630,7 @@ function renderTicket(fresh, now){
     ['At exercise you receive', n ? received : '—'],
     ['Protocol fee · 10 bps, deducted from premium', n ? `${money(feeOn(total))} (maker receives ${money(total - feeOn(total))})` : '—'],
     ['Move needed from 100.00 mark', `${moveBps > 0n ? '+' : ''}${units(moveBps, 2)}%`],
+    ['Fillable lots at this ask', active.active ? integer(active.depth) : 'None — no active ask'],
     ['Network gas', gasText || 'Paid separately in ETH; shown in your wallet before you confirm']
   ];
   if (active.active) terms.push(['Quote version', v.version.toString()]);
