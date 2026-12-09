@@ -15,7 +15,7 @@ button,.cta{display:inline-block;padding:.52rem .7rem;border:1px solid var(--blu
 button:disabled{cursor:not-allowed;background:#e6ece8;border-color:#c3d0c7;color:#4b5953}
 .quiet{background:white;color:var(--blue)}
 :focus-visible{outline:3px solid #a6550d;outline-offset:3px}
-header{background:white;border-bottom:1px solid var(--line)}
+header{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
 .bar,main,footer{width:min(100% - 2rem,77rem);margin:auto}
 .bar{min-height:4rem;padding:.65rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.3rem}
 .brand{font-weight:800;font-size:1.35rem;letter-spacing:-.045em;color:var(--ink);text-decoration:none}
@@ -92,6 +92,7 @@ footer{border-top:1px solid var(--line);padding:1rem 0 2rem}
       <div id="market-table"></div>
       <p id="market-status" class="small strong" role="status">Reading Base Sepolia…</p>
       <p class="small">A lot is one whole mock token. The demo started with 10 funded lots per side. Fillable lots count what can be bought under the current ask and backing; they do not measure broader market depth. Maker asks last up to 300 seconds.</p>
+      <p class="small">Single-maker demo desk: one configured maker posts both asks. <span id="basis-note">Reading the issuer display multiplier…</span></p>
     </div>
     <aside id="ticket" class="card" hidden>
       <h2>Ticket</h2>
@@ -161,6 +162,7 @@ footer{border-top:1px solid var(--line);padding:1rem 0 2rem}
         <p><b>At 112, before expiry.</b> Pay 100.00 Mock USDC and receive the token. At the example mark, the option has 10.01 Mock USDC of net value after premium, before gas and any sale slippage. Exercise itself does not sell the token.</p>
       </article>
     </div>
+    <p class="small">Hours: regular U.S. share sessions run 09:30–16:00 New York, 32.5 hours a week; pre-, post- and overnight sessions add up to 60.5 hours; the Friday close to Monday open is about 75 hours. An on-chain token market can be reachable 168 hours a week, which is availability, not liquidity.</p>
     <p>If the call instead expires worthless, the option loss is 1.99 Mock USDC, with gas paid separately. The weekly hours describe regular share sessions and potential on-chain access, not guaranteed liquidity or a live weekend quote.</p>
   </section>
 
@@ -227,6 +229,7 @@ footer{border-top:1px solid var(--line);padding:1rem 0 2rem}
       <li>Pooled maker vaults, yield products or pre-IPO options</li>
       <li>A secondary market or AMM</li>
       <li>Automated weekend quoting or auto-exercise</li>
+      <li>Protected buy (token plus floor in one transaction)</li>
       <li>Independent audits, external maker participation or demonstrated liquidity</li>
       <li>Sell-back to the vault (there is no bid side) and multiple strikes per side (one immutable term set per series)</li>
       <li>A developer SDK or hosted read API (the contract addresses and explorer links below are the interface)</li>
@@ -452,9 +455,17 @@ async function refresh(){
     if (marketBlock?.number !== block.number) firstSeen = seen;
     marketBlock = block; snapshot = next; attempted = true;
     if (app) void loadPositions(block.number);
-    else if (performance.now() - firstSeen < 30000){ void drawReserves(next, block.number); if (!historyLoaded) void loadHistory(); }
+    else if (performance.now() - firstSeen < 30000){ void drawReserves(next, block.number); if (!historyLoaded) void loadHistory(); void setBasis(block.number); }
   } catch (error){ console.warn(error); attempted = true; snapshot = null; }
   finally { refreshing = false; render(); }
+}
+
+async function setBasis(blockNumber){
+  try {
+    const mult = await client.readContract({ address: A.stock, abi: viem.parseAbi(['function uiMultiplier() view returns (uint256)']), functionName: 'uiMultiplier', blockNumber });
+    const whole = Number(mult) / 1e18;
+    set('basis-note', `Issuer display multiplier ${whole.toFixed(2)}: one lot is ${whole.toFixed(2)} share-equivalent today. Raw token terms do not change if the multiplier changes.`);
+  } catch { set('basis-note', 'Issuer display multiplier unavailable; raw token terms stand.'); }
 }
 
 async function drawReserves(series, block){
