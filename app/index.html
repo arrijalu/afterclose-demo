@@ -212,7 +212,7 @@ footer a{text-decoration:underline}
 .chart-change{display:block;font-size:.76rem;margin-top:.2rem;color:#a9a396}
 .chart-change.up,#chart-gap.up{color:#55b184}
 .chart-change.down,#chart-gap.down{color:#e57553}
-.chart-rule{font-size:.74rem;line-height:1.5;color:#a9a396;max-width:78ch;margin:.6rem 0 .85rem;padding-left:.6rem;border-left:2px solid #4a4639}
+.chart-rule{font-size:.78rem;line-height:1.5;color:#a9a396;max-width:78ch;margin:.6rem 0 .85rem;padding-left:.6rem;border-left:2px solid #4a4639}
 .chart-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .8rem;margin-bottom:.4rem}
 #market-chart .seg{display:inline-flex;border:1px solid #3a372d;border-radius:3px;overflow:hidden}
 #market-chart .seg button{background:transparent;border:0;border-right:1px solid #3a372d;color:#a9a396;font:600 .67rem/1 var(--mono);letter-spacing:.05em;padding:.38rem .55rem;border-radius:0}
@@ -220,17 +220,18 @@ footer a{text-decoration:underline}
 #market-chart .seg button:hover{background:#221f18;color:#f2eee3}
 #market-chart .seg button[aria-pressed="true"]{background:#2a2820;color:#f2eee3}
 #market-chart .seg button:disabled{color:#5d594d;cursor:not-allowed;background:transparent}
-.chart-read{margin:0 0 0 auto;font-size:.7rem;line-height:1.4;color:#b7b1a2;min-height:1.1em;font-variant-numeric:tabular-nums}
+.chart-read{margin:0 0 0 auto;font-size:.74rem;line-height:1.4;color:#c2bcac;min-height:1.1em;font-variant-numeric:tabular-nums}
 .chart-stage{position:relative;min-height:200px}
 #chart-svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .chart-state{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:.35rem;text-align:center;padding:1rem;background:var(--night)}
 .chart-state strong{color:#f2eee3;font-family:var(--display);font-weight:400;font-size:1.15rem}
 .chart-state span{font-size:.75rem;line-height:1.5;color:#a9a396;max-width:44ch}
 .chart-foot{display:flex;flex-wrap:wrap;gap:.25rem 1rem;justify-content:space-between;align-items:baseline;border-top:1px solid #2e2c24;margin-top:.55rem;padding-top:.55rem}
-.chart-close{margin:0;font-size:.73rem;color:#a9a396}
+.chart-close{margin:0;font-size:.78rem;line-height:1.55;color:#a9a396;display:flex;flex-wrap:wrap;gap:.1rem .4rem}
+#chart-close-detail{display:inline}
 .chart-close b{color:#f2eee3;font-weight:600}
 #chart-gap{color:#f2eee3}
-.chart-prov{margin:0;font:500 .66rem/1.4 var(--mono);color:#807b6c}
+.chart-prov{margin:0;font:500 .7rem/1.4 var(--mono);color:#8a8577}
 @media(max-width:950px){
   .trade-grid{grid-template-columns:minmax(0,1fr)}
   .ticket{position:static}
@@ -250,6 +251,8 @@ footer a{text-decoration:underline}
   .chart-quote{text-align:left}
   .chart-price{font-size:1.45rem}
   .chart-read{margin-left:0;width:100%}
+  .chart-close{display:block}
+  #chart-close-detail{display:block;margin-top:.1rem}
   th,td{padding:.5rem .55rem}
   .stats{grid-template-columns:1fr;gap:1.3rem}
   .stats > div{display:flex;align-items:baseline;gap:1rem}
@@ -304,7 +307,7 @@ footer a{text-decoration:underline}
       <div id="chart-state" class="chart-state" hidden></div>
     </div>
     <div class="chart-foot">
-      <p class="chart-close mono">Last official close <b id="chart-lastclose">—</b> <span id="chart-session"></span> · gap <span id="chart-gap">—</span></p>
+      <p class="chart-close mono"><span class="nw">Last official close <b id="chart-lastclose">—</b></span> <span id="chart-close-detail"><span id="chart-session"></span> <span class="nw" id="chart-gap">—</span></span></p>
       <p id="chart-prov" class="chart-prov"></p>
     </div>
   </section>
@@ -1050,9 +1053,10 @@ async function faucet(){
 /* ---------------- NVDA analysis chart (app surface) ---------------- */
 const chart = (() => {
   const SNAP = 'https://raw.githubusercontent.com/arrijalu/afterclose-demo/data/nvda.json';
-  const YAHOO = 'https://query2.finance.yahoo.com/v8/finance/chart/NVDA';
+  const YAHOO_HOSTS = ['https://query2.finance.yahoo.com', 'https://query1.finance.yahoo.com'];
+  const YAHOO = YAHOO_HOSTS[0] + '/v8/finance/chart/NVDA';
   const RELAY = url => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
-  const UP = '#3c9a6b', DOWN = '#cf5c3c', INK = '#d3cfc3', AXIS = '#8f8a7b';
+  const UP = '#3c9a6b', DOWN = '#cf5c3c', INK = '#d3cfc3', AXIS = '#a29c8c';
   const state = {
     daily: [], intraday: [], price: null, lastClose: null, prov: '',
     range: '3M', type: 'candle', loading: false, failed: false, hover: null, fetchingIntraday: false
@@ -1134,9 +1138,9 @@ const chart = (() => {
   }
 
   function updateQuote(data) {
-    const first = data[0], last = data[data.length - 1];
-    const change = last.c - first.c, changePct = first.c ? change / first.c * 100 : 0;
-    $('chart-price').textContent = fmt(last.c);
+    const first = data[0], mark = Number.isFinite(state.price) ? state.price : data[data.length - 1].c;
+    const change = mark - first.c, changePct = first.c ? change / first.c * 100 : 0;
+    $('chart-price').textContent = fmt(mark);
     const el = $('chart-change');
     el.textContent = `${signed(change)} (${pct(changePct)}) ${rangeLabel()}`;
     el.className = 'chart-change ' + (change > 0 ? 'up' : change < 0 ? 'down' : '');
@@ -1145,9 +1149,9 @@ const chart = (() => {
 
   function updateClose() {
     const lc = state.lastClose;
-    if (!lc) { $('chart-lastclose').textContent = 'Unavailable'; $('chart-session').textContent = ''; $('chart-gap').textContent = 'Unavailable'; return; }
+    if (!lc) { $('chart-lastclose').textContent = 'Unavailable'; $('chart-session').textContent = 'gap'; $('chart-gap').textContent = 'Unavailable'; return; }
     $('chart-lastclose').textContent = fmt(lc.price);
-    $('chart-session').textContent = `\u00b7 ${lc.session}`;
+    $('chart-session').textContent = `${lc.session} \u00b7 gap`;
     const gapEl = $('chart-gap');
     if (!Number.isFinite(state.price)) { gapEl.textContent = 'Unavailable'; return; }
     const gap = state.price - lc.price, gapPct = lc.price ? gap / lc.price * 100 : 0;
@@ -1160,8 +1164,8 @@ const chart = (() => {
     const prev = i > 0 ? data[i - 1].c : null;
     const move = prev ? (bar.c - prev) / prev * 100 : null;
     const when = state.range === '1D' ? `${dayLabel(bar.t, true)} ${timeLabel(bar.t)}` : dayLabel(bar.t, true);
-    $('chart-read').textContent = `${when}  O ${fmt(bar.o)}  H ${fmt(bar.h)}  L ${fmt(bar.l)}  C ${fmt(bar.c)}` +
-      (move === null ? '' : `  ${pct(move)}`);
+    $('chart-read').textContent = `${when} \u00b7 O ${fmt(bar.o)} \u00b7 H ${fmt(bar.h)} \u00b7 L ${fmt(bar.l)} \u00b7 C ${fmt(bar.c)}` +
+      (move === null ? '' : ` \u00b7 ${pct(move)}`);
   }
 
   function drawCrosshair(i) {
@@ -1195,12 +1199,13 @@ const chart = (() => {
     const step = plotW / data.length;
     const x = i => padL + step * (i + 0.5);
     const bw = Math.max(1, Math.min(11, step * 0.62));
+    const fs = W < 560 ? 11 : 10;
     const out = [];
 
     for (let k = 0; k <= 4; k++) {
       const v = lo + span * k / 4, yy = y(v);
       out.push(`<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="#2e2c24" stroke-width="1"/>`);
-      out.push(`<text x="${W - padR + 6}" y="${(yy + 3.3).toFixed(1)}" fill="${AXIS}" font-size="9.5">${v.toFixed(2)}</text>`);
+      out.push(`<text x="${W - padR + 6}" y="${(yy + 3.4).toFixed(1)}" fill="${AXIS}" font-size="${fs}">${v.toFixed(2)}</text>`);
     }
 
     const ids = [...new Set([0, Math.round((data.length - 1) / 3), Math.round(2 * (data.length - 1) / 3), data.length - 1])];
@@ -1208,7 +1213,7 @@ const chart = (() => {
       const label = state.range === '1D' ? timeLabel(data[i].t) : dayLabel(data[i].t);
       const anchor = k === 0 ? 'start' : k === ids.length - 1 ? 'end' : 'middle';
       const cx = Math.min(Math.max(x(i), padL + 2), W - padR - 2);
-      out.push(`<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="${anchor}" fill="${AXIS}" font-size="9.5">${label}</text>`);
+      out.push(`<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="${anchor}" fill="${AXIS}" font-size="${fs}">${label}</text>`);
     });
 
     if (state.type === 'line') {
@@ -1225,10 +1230,11 @@ const chart = (() => {
       });
     }
 
-    const last = data[data.length - 1], ly = y(last.c);
-    out.push(`<line x1="${padL}" y1="${ly.toFixed(1)}" x2="${W - padR}" y2="${ly.toFixed(1)}" stroke="${AXIS}" stroke-width="1" stroke-dasharray="3 4" opacity=".65"/>`);
+    const last = data[data.length - 1];
+    const mark = Number.isFinite(state.price) ? state.price : last.c, ly = y(mark);
+    out.push(`<line x1="${padL}" y1="${ly.toFixed(1)}" x2="${W - padR}" y2="${ly.toFixed(1)}" stroke="${AXIS}" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>`);
     out.push(`<rect x="${W - padR + 2}" y="${(ly - 8).toFixed(1)}" width="${padR - 8}" height="16" rx="2" fill="#26241b" stroke="#4a4639"/>`);
-    out.push(`<text x="${W - padR + 6}" y="${(ly + 3.4).toFixed(1)}" fill="#f2eee3" font-size="9.8">${fmt(last.c)}</text>`);
+    out.push(`<text x="${W - padR + 6}" y="${(ly + 3.5).toFixed(1)}" fill="#f2eee3" font-size="${fs + 0.4}">${fmt(mark)}</text>`);
 
     out.push(`<g id="chart-cross" style="display:none">
       <line id="cross-v" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#6d6857" stroke-width="1" stroke-dasharray="2 3"/>
@@ -1275,9 +1281,16 @@ const chart = (() => {
   }
 
   async function loadLive() {
-    const { bars, meta } = parseYahoo(await getJson(RELAY(`${YAHOO}?range=3mo&interval=1d&includePrePost=false`), 9000));
-    if (bars.length < 20) throw new Error('short series');
-    apply(bars, meta, `Yahoo Finance \u00b7 live \u00b7 ${utcTime(Date.now())} UTC`);
+    let last;
+    for (const host of YAHOO_HOSTS) {
+      try {
+        const { bars, meta } = parseYahoo(await getJson(RELAY(`${host}/v8/finance/chart/NVDA?range=3mo&interval=1d&includePrePost=false`), 9000));
+        if (bars.length < 20) throw new Error('short series');
+        apply(bars, meta, `Yahoo Finance \u00b7 live \u00b7 ${utcTime(Date.now())} UTC`);
+        return;
+      } catch (err) { last = err; }
+    }
+    throw last;
   }
 
   async function loadSnapshot() {
@@ -1293,14 +1306,18 @@ const chart = (() => {
     if (state.fetchingIntraday || state.intraday.length) return;
     state.fetchingIntraday = true;
     try {
-      const { bars } = parseYahoo(await getJson(RELAY(`${YAHOO}?range=1d&interval=5m&includePrePost=false`), 9000));
-      if (bars.length) {
-        state.intraday = bars;
-        syncButtons();
-        if (state.range === '1D') draw();
+      for (const host of YAHOO_HOSTS) {
+        if (state.intraday.length) break;
+        try {
+          const { bars } = parseYahoo(await getJson(RELAY(`${host}/v8/finance/chart/NVDA?range=1d&interval=5m&includePrePost=false`), 8000));
+          if (bars.length) {
+            state.intraday = bars;
+            syncButtons();
+            if (state.range === '1D') draw();
+          }
+        } catch { /* other host next; 1D stays disabled if both fail */ }
       }
-    } catch { /* 1D stays disabled; daily ranges are unaffected */ }
-    finally { state.fetchingIntraday = false; }
+    } finally { state.fetchingIntraday = false; }
   }
 
   function boot() {
@@ -1319,8 +1336,11 @@ const chart = (() => {
     showState('Loading NVDA market data\u2026', 'Reading daily candles from a keyless public source.');
     state.loading = true;
     (async () => {
-      try { await loadLive(); }
-      catch { try { await loadSnapshot(); } catch { /* handled below */ } }
+      // Snapshot first: it is small, same-origin-friendly (raw.githubusercontent.com
+      // sends Access-Control-Allow-Origin: *) and keeps the panel honest about its
+      // timestamp. A live relay fetch then refreshes it in the background.
+      try { await loadSnapshot(); }
+      catch { try { await loadLive(); } catch { /* handled below */ } }
       state.loading = false;
       if (!state.daily.length) {
         state.failed = true;
@@ -1335,6 +1355,9 @@ const chart = (() => {
         return;
       }
       draw();
+      void (async () => {
+        try { await loadLive(); draw(); } catch { /* snapshot stays; its timestamp is shown */ }
+      })();
       if (!state.intraday.length) void loadIntraday();
     })();
   }
