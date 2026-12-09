@@ -1,0 +1,41 @@
+name: NVDA market snapshot
+
+# Keeps the analysis chart's fallback data honest and current: the page tries a
+# live CORS relay first, then reads this snapshot from the `data` branch
+# (raw.githubusercontent.com sends Access-Control-Allow-Origin: *).
+# No API key, no account. A failed fetch publishes nothing.
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nvda-snapshot
+  cancel-in-progress: true
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch NVDA candles
+        run: node tools/snapshot-nvda.mjs nvda.json
+      - name: Publish to data branch
+        run: |
+          set -euo pipefail
+          cp nvda.json "$RUNNER_TEMP/nvda.json"
+          git config user.name "afterclose-bot"
+          git config user.email "afterclose-bot@users.noreply.github.com"
+          git checkout --orphan data
+          git rm -rf --quiet . || true
+          cp "$RUNNER_TEMP/nvda.json" nvda.json
+          git add nvda.json
+          git commit -m "NVDA snapshot $(date -u +%FT%TZ)"
+          git push --force origin data

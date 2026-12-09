@@ -202,6 +202,35 @@ details p{color:var(--muted);max-width:64ch;font-size:.93rem;line-height:1.6;mar
 footer{border-top:1px solid var(--line-strong);padding:1.4rem 0 2.6rem;font:500 .72rem/1.7 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 footer a{text-decoration:underline}
 
+/* analysis chart (app surface) */
+#market-chart{background:var(--night);color:var(--paper-dim);border:1px solid #2e2c24;border-radius:6px;padding:1rem 1.05rem .9rem;margin:1.6rem 0 .3rem}
+#market-chart h2{color:#f2eee3;font-size:clamp(1.2rem,2.4vw,1.5rem);margin:0}
+.chart-top{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:flex-start;justify-content:space-between}
+.chart-eyebrow{font:600 .63rem/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#9a9587;margin:0 0 .4rem}
+.chart-quote{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.chart-price{display:block;font-size:1.65rem;line-height:1.1;color:#f2eee3}
+.chart-change{display:block;font-size:.76rem;margin-top:.2rem;color:#a9a396}
+.chart-change.up,#chart-gap.up{color:#55b184}
+.chart-change.down,#chart-gap.down{color:#e57553}
+.chart-rule{font-size:.74rem;line-height:1.5;color:#a9a396;max-width:78ch;margin:.6rem 0 .85rem;padding-left:.6rem;border-left:2px solid #4a4639}
+.chart-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .8rem;margin-bottom:.4rem}
+#market-chart .seg{display:inline-flex;border:1px solid #3a372d;border-radius:3px;overflow:hidden}
+#market-chart .seg button{background:transparent;border:0;border-right:1px solid #3a372d;color:#a9a396;font:600 .67rem/1 var(--mono);letter-spacing:.05em;padding:.38rem .55rem;border-radius:0}
+#market-chart .seg button:last-child{border-right:0}
+#market-chart .seg button:hover{background:#221f18;color:#f2eee3}
+#market-chart .seg button[aria-pressed="true"]{background:#2a2820;color:#f2eee3}
+#market-chart .seg button:disabled{color:#5d594d;cursor:not-allowed;background:transparent}
+.chart-read{margin:0 0 0 auto;font-size:.7rem;line-height:1.4;color:#b7b1a2;min-height:1.1em;font-variant-numeric:tabular-nums}
+.chart-stage{position:relative;min-height:200px}
+#chart-svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.chart-state{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:.35rem;text-align:center;padding:1rem;background:var(--night)}
+.chart-state strong{color:#f2eee3;font-family:var(--display);font-weight:400;font-size:1.15rem}
+.chart-state span{font-size:.75rem;line-height:1.5;color:#a9a396;max-width:44ch}
+.chart-foot{display:flex;flex-wrap:wrap;gap:.25rem 1rem;justify-content:space-between;align-items:baseline;border-top:1px solid #2e2c24;margin-top:.55rem;padding-top:.55rem}
+.chart-close{margin:0;font-size:.73rem;color:#a9a396}
+.chart-close b{color:#f2eee3;font-weight:600}
+#chart-gap{color:#f2eee3}
+.chart-prov{margin:0;font:500 .66rem/1.4 var(--mono);color:#807b6c}
 @media(max-width:950px){
   .trade-grid{grid-template-columns:minmax(0,1fr)}
   .ticket{position:static}
@@ -217,6 +246,10 @@ footer a{text-decoration:underline}
 }
 @media(max-width:600px){
   .bar,main,footer,.night > .wrap{width:calc(100% - 1.3rem)}
+  #market-chart{padding:.85rem .8rem .8rem}
+  .chart-quote{text-align:left}
+  .chart-price{font-size:1.45rem}
+  .chart-read{margin-left:0;width:100%}
   th,td{padding:.5rem .55rem}
   .stats{grid-template-columns:1fr;gap:1.3rem}
   .stats > div{display:flex;align-items:baseline;gap:1rem}
@@ -241,6 +274,40 @@ footer a{text-decoration:underline}
   <p class="eyebrow">Mock NVDAc · Base Sepolia · No value</p>
   <h1 id="market-heading">Markets</h1>
   <p id="market-intro" class="standfirst">Prepaid call and put options on one mock stock token. Each sold lot has its delivery asset reserved before purchase. Exercise before expiry to exchange tokens at the fixed strike.</p>
+  <section id="market-chart" hidden aria-labelledby="chart-title">
+    <div class="chart-top">
+      <div>
+        <p class="chart-eyebrow">Underlying · NVDA · <span id="chart-exchange">NasdaqGS</span></p>
+        <h2 id="chart-title">NVDA share price</h2>
+      </div>
+      <div class="chart-quote">
+        <span id="chart-price" class="chart-price">—</span>
+        <span id="chart-change" class="chart-change"></span>
+      </div>
+    </div>
+    <p class="chart-rule">NVDA share price — analysis reference. This demo's terms are fixed: mark 100.00, strike 100.00, premium 1.99 Mock USDC.</p>
+    <div class="chart-tools">
+      <div class="seg" role="group" aria-label="Chart range">
+        <button type="button" data-range="1D" aria-pressed="false">1D</button>
+        <button type="button" data-range="1W" aria-pressed="false">1W</button>
+        <button type="button" data-range="1M" aria-pressed="false">1M</button>
+        <button type="button" data-range="3M" aria-pressed="true">3M</button>
+      </div>
+      <div class="seg" role="group" aria-label="Chart style">
+        <button type="button" data-type="candle" aria-pressed="true">Candles</button>
+        <button type="button" data-type="line" aria-pressed="false">Line</button>
+      </div>
+      <p id="chart-read" class="chart-read mono">Loading NVDA candles…</p>
+    </div>
+    <div id="chart-stage" class="chart-stage">
+      <svg id="chart-svg" role="img" aria-labelledby="chart-title"></svg>
+      <div id="chart-state" class="chart-state" hidden></div>
+    </div>
+    <div class="chart-foot">
+      <p class="chart-close mono">Last official close <b id="chart-lastclose">—</b> <span id="chart-session"></span> · gap <span id="chart-gap">—</span></p>
+      <p id="chart-prov" class="chart-prov"></p>
+    </div>
+  </section>
   <div id="market-layout">
     <div>
       <div id="market-table"></div>
@@ -543,6 +610,7 @@ const choose = (id, focus = false) => {
 $('site').hidden = app;
 $('ticket').hidden = !app;
 $('positions').hidden = !app;
+$('market-chart').hidden = !app;
 $('market-intro').hidden = app;
 $('market-heading').textContent = app ? 'Live markets' : 'Markets';
 $('series').value = String(selected);
@@ -977,6 +1045,302 @@ async function faucet(){
     await loadPositions(receipt.blockNumber);
   } catch (error){ set('faucet-status', ''); report(error); } finally { busy = false; render(); }
 }
+
+/* ---------------- NVDA analysis chart (app surface) ---------------- */
+/* ---------------- NVDA analysis chart (app surface) ---------------- */
+const chart = (() => {
+  const SNAP = 'https://raw.githubusercontent.com/arrijalu/afterclose-demo/data/nvda.json';
+  const YAHOO = 'https://query2.finance.yahoo.com/v8/finance/chart/NVDA';
+  const RELAY = url => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+  const UP = '#3c9a6b', DOWN = '#cf5c3c', INK = '#d3cfc3', AXIS = '#8f8a7b';
+  const state = {
+    daily: [], intraday: [], price: null, lastClose: null, prov: '',
+    range: '3M', type: 'candle', loading: false, failed: false, hover: null, fetchingIntraday: false
+  };
+  let svg = null, stage = null, layout = null, observer = null;
+
+  const nyParts = ms => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+    return { date: `${p.year}-${p.month}-${p.day}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
+  };
+  const dayLabel = (ms, withYear) => new Date(ms).toLocaleDateString('en-US', {
+    timeZone: 'America/New_York', day: 'numeric', month: 'short', ...(withYear ? { weekday: 'short', year: 'numeric' } : {})
+  });
+  const timeLabel = ms => new Date(ms).toLocaleTimeString('en-US', {
+    timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  });
+  const utcTime = ms => new Date(ms).toISOString().slice(11, 16);
+  const fmt = v => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const signed = v => (v < 0 ? '\u2212' : '+') + fmt(Math.abs(v));
+  const pct = v => (v < 0 ? '\u2212' : '+') + Math.abs(v).toFixed(2) + '%';
+  const rangeLabel = () => ({ '1D': 'today', '1W': '1W', '1M': '1M', '3M': '3M' })[state.range];
+
+  async function getJson(url, ms = 9000) {
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } finally { clearTimeout(timer); }
+  }
+
+  function parseYahoo(json) {
+    const result = json?.chart?.result?.[0], quote = result?.indicators?.quote?.[0];
+    if (!result?.timestamp || !quote) throw new Error('no chart result');
+    const bars = [];
+    for (let i = 0; i < result.timestamp.length; i++) {
+      const o = quote.open?.[i], h = quote.high?.[i], l = quote.low?.[i], c = quote.close?.[i];
+      if (![o, h, l, c].every(v => typeof v === 'number' && Number.isFinite(v) && v > 0)) continue;
+      bars.push({ t: result.timestamp[i] * 1000, o, h, l, c });
+    }
+    return { bars, meta: result.meta || {} };
+  }
+
+  function officialClose(bars) {
+    const last = bars[bars.length - 1];
+    const now = nyParts(Date.now()), lastDay = nyParts(last.t);
+    let bar = last;
+    if (lastDay.date === now.date && now.minutes < 16 * 60 + 5 && bars.length > 1) bar = bars[bars.length - 2];
+    return { price: bar.c, date: nyParts(bar.t).date, session: dayLabel(bar.t, true) };
+  }
+
+  function series() {
+    if (state.range === '1D') return state.intraday;
+    const n = state.range === '1W' ? 5 : state.range === '1M' ? 22 : state.daily.length;
+    return state.daily.slice(Math.max(0, state.daily.length - n));
+  }
+
+  function showState(title, detail) {
+    const box = $('chart-state');
+    box.innerHTML = '';
+    box.append(node('strong', title), node('span', detail));
+    box.hidden = false;
+    svg.style.visibility = 'hidden';
+  }
+  function hideState() { $('chart-state').hidden = true; svg.style.visibility = ''; }
+
+  function syncButtons() {
+    for (const b of document.querySelectorAll('#market-chart [data-range]')) {
+      const r = b.dataset.range;
+      b.setAttribute('aria-pressed', String(r === state.range));
+      b.disabled = r === '1D' && state.intraday.length === 0;
+      b.title = b.disabled ? 'Intraday candles are unavailable from the current source' : '';
+    }
+    for (const b of document.querySelectorAll('#market-chart [data-type]'))
+      b.setAttribute('aria-pressed', String(b.dataset.type === state.type));
+  }
+
+  function updateQuote(data) {
+    const first = data[0], last = data[data.length - 1];
+    const change = last.c - first.c, changePct = first.c ? change / first.c * 100 : 0;
+    $('chart-price').textContent = fmt(last.c);
+    const el = $('chart-change');
+    el.textContent = `${signed(change)} (${pct(changePct)}) ${rangeLabel()}`;
+    el.className = 'chart-change ' + (change > 0 ? 'up' : change < 0 ? 'down' : '');
+    $('chart-prov').textContent = state.prov;
+  }
+
+  function updateClose() {
+    const lc = state.lastClose;
+    if (!lc) { $('chart-lastclose').textContent = 'Unavailable'; $('chart-session').textContent = ''; $('chart-gap').textContent = 'Unavailable'; return; }
+    $('chart-lastclose').textContent = fmt(lc.price);
+    $('chart-session').textContent = `\u00b7 ${lc.session}`;
+    const gapEl = $('chart-gap');
+    if (!Number.isFinite(state.price)) { gapEl.textContent = 'Unavailable'; return; }
+    const gap = state.price - lc.price, gapPct = lc.price ? gap / lc.price * 100 : 0;
+    gapEl.textContent = `${signed(gap)} (${pct(gapPct)})`;
+    gapEl.className = gap > 0 ? 'up' : gap < 0 ? 'down' : '';
+  }
+
+  function setReadout(bar, data) {
+    const i = data.indexOf(bar);
+    const prev = i > 0 ? data[i - 1].c : null;
+    const move = prev ? (bar.c - prev) / prev * 100 : null;
+    const when = state.range === '1D' ? `${dayLabel(bar.t, true)} ${timeLabel(bar.t)}` : dayLabel(bar.t, true);
+    $('chart-read').textContent = `${when}  O ${fmt(bar.o)}  H ${fmt(bar.h)}  L ${fmt(bar.l)}  C ${fmt(bar.c)}` +
+      (move === null ? '' : `  ${pct(move)}`);
+  }
+
+  function drawCrosshair(i) {
+    if (!layout || !layout.data[i]) return;
+    const g = svg.querySelector('#chart-cross');
+    if (!g) return;
+    const d = layout.data[i], cx = layout.x(i), cy = layout.y(d.c);
+    const v = svg.querySelector('#cross-v'), h = svg.querySelector('#cross-h'), dot = svg.querySelector('#cross-dot');
+    v.setAttribute('x1', cx); v.setAttribute('x2', cx);
+    h.setAttribute('y1', cy); h.setAttribute('y2', cy);
+    dot.setAttribute('cx', cx); dot.setAttribute('cy', cy);
+    g.style.display = '';
+    setReadout(d, layout.data);
+  }
+
+  function draw() {
+    if (!svg || !stage || state.failed) return;
+    const data = series();
+    if (!data.length) {
+      showState('Intraday candles unavailable', 'The current source returned daily candles only. 1W, 1M and 3M still work.');
+      return;
+    }
+    hideState();
+    const W = Math.max(280, Math.floor(stage.clientWidth || 320));
+    const H = W < 560 ? 232 : 316;
+    const padL = 6, padR = 56, padT = 12, padB = 24;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const lo = Math.min(...data.map(d => d.l)), hi = Math.max(...data.map(d => d.h));
+    const span = hi - lo || Math.max(1, hi * 0.02);
+    const y = v => padT + (hi - v) / span * plotH;
+    const step = plotW / data.length;
+    const x = i => padL + step * (i + 0.5);
+    const bw = Math.max(1, Math.min(11, step * 0.62));
+    const out = [];
+
+    for (let k = 0; k <= 4; k++) {
+      const v = lo + span * k / 4, yy = y(v);
+      out.push(`<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="#2e2c24" stroke-width="1"/>`);
+      out.push(`<text x="${W - padR + 6}" y="${(yy + 3.3).toFixed(1)}" fill="${AXIS}" font-size="9.5">${v.toFixed(2)}</text>`);
+    }
+
+    const ids = [...new Set([0, Math.round((data.length - 1) / 3), Math.round(2 * (data.length - 1) / 3), data.length - 1])];
+    ids.forEach((i, k) => {
+      const label = state.range === '1D' ? timeLabel(data[i].t) : dayLabel(data[i].t);
+      const anchor = k === 0 ? 'start' : k === ids.length - 1 ? 'end' : 'middle';
+      const cx = Math.min(Math.max(x(i), padL + 2), W - padR - 2);
+      out.push(`<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="${anchor}" fill="${AXIS}" font-size="9.5">${label}</text>`);
+    });
+
+    if (state.type === 'line') {
+      const pts = data.map((d, i) => `${x(i).toFixed(1)},${y(d.c).toFixed(1)}`).join(' ');
+      out.push(`<polyline points="${pts}" fill="none" stroke="${UP}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>`);
+      const lastBar = data[data.length - 1];
+      out.push(`<circle cx="${x(data.length - 1).toFixed(1)}" cy="${y(lastBar.c).toFixed(1)}" r="2.6" fill="${UP}"/>`);
+    } else {
+      data.forEach((d, i) => {
+        const col = d.c >= d.o ? UP : DOWN, cx = x(i).toFixed(1);
+        out.push(`<line x1="${cx}" y1="${y(d.h).toFixed(1)}" x2="${cx}" y2="${y(d.l).toFixed(1)}" stroke="${col}" stroke-width="1"/>`);
+        const top = y(Math.max(d.o, d.c)), bot = y(Math.min(d.o, d.c));
+        out.push(`<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, bot - top).toFixed(1)}" fill="${col}"/>`);
+      });
+    }
+
+    const last = data[data.length - 1], ly = y(last.c);
+    out.push(`<line x1="${padL}" y1="${ly.toFixed(1)}" x2="${W - padR}" y2="${ly.toFixed(1)}" stroke="${AXIS}" stroke-width="1" stroke-dasharray="3 4" opacity=".65"/>`);
+    out.push(`<rect x="${W - padR + 2}" y="${(ly - 8).toFixed(1)}" width="${padR - 8}" height="16" rx="2" fill="#26241b" stroke="#4a4639"/>`);
+    out.push(`<text x="${W - padR + 6}" y="${(ly + 3.4).toFixed(1)}" fill="#f2eee3" font-size="9.8">${fmt(last.c)}</text>`);
+
+    out.push(`<g id="chart-cross" style="display:none">
+      <line id="cross-v" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#6d6857" stroke-width="1" stroke-dasharray="2 3"/>
+      <line id="cross-h" x1="${padL}" y1="0" x2="${W - padR}" y2="0" stroke="#6d6857" stroke-width="1" stroke-dasharray="2 3"/>
+      <circle id="cross-dot" r="2.8" fill="#f2eee3" stroke="#16150f" stroke-width="1.5"/>
+    </g>`);
+
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const first = data[0];
+    svg.setAttribute('aria-label', `NVDA share price, ${state.range} view, ${dayLabel(first.t, true)} to ${dayLabel(last.t, true)}, last ${fmt(last.c)} US dollars. Reference data only.`);
+    svg.innerHTML = out.join('');
+
+    layout = { W, H, padL, padR, padT, plotH, step, x, y, data };
+    updateQuote(data);
+    updateClose();
+    if (state.hover !== null && state.hover < data.length) drawCrosshair(state.hover);
+    else setReadout(last, data);
+    syncButtons();
+  }
+
+  function onMove(ev) {
+    if (!layout || state.failed) return;
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width) return;
+    const px = (ev.clientX - rect.left) * (layout.W / rect.width);
+    const i = Math.max(0, Math.min(layout.data.length - 1, Math.floor((px - layout.padL) / layout.step)));
+    state.hover = i;
+    drawCrosshair(i);
+  }
+  function onLeave() {
+    if (!layout) return;
+    state.hover = null;
+    const g = svg.querySelector('#chart-cross');
+    if (g) g.style.display = 'none';
+    setReadout(layout.data[layout.data.length - 1], layout.data);
+  }
+
+  function apply(daily, meta, prov, intraday) {
+    state.daily = daily;
+    if (intraday) state.intraday = intraday;
+    state.price = typeof meta?.regularMarketPrice === 'number' ? meta.regularMarketPrice : daily[daily.length - 1].c;
+    state.lastClose = officialClose(daily);
+    state.prov = prov;
+  }
+
+  async function loadLive() {
+    const { bars, meta } = parseYahoo(await getJson(RELAY(`${YAHOO}?range=3mo&interval=1d&includePrePost=false`), 9000));
+    if (bars.length < 20) throw new Error('short series');
+    apply(bars, meta, `Yahoo Finance \u00b7 live \u00b7 ${utcTime(Date.now())} UTC`);
+  }
+
+  async function loadSnapshot() {
+    const snap = await getJson(`${SNAP}?t=${Math.floor(Date.now() / 60000)}`, 9000);
+    if (!Array.isArray(snap.daily) || !snap.daily.length) throw new Error('empty snapshot');
+    const ms = rows => rows.map(b => ({ ...b, t: b.t * 1000 }));
+    state.intraday = ms(Array.isArray(snap.intraday) ? snap.intraday : []);
+    apply(ms(snap.daily), { regularMarketPrice: snap.regularMarketPrice }, `${snap.source} \u00b7 snapshot ${utcTime(Date.parse(snap.fetchedAt))} UTC`, state.intraday);
+    if (snap.lastClose?.price) state.lastClose = snap.lastClose;
+  }
+
+  async function loadIntraday() {
+    if (state.fetchingIntraday || state.intraday.length) return;
+    state.fetchingIntraday = true;
+    try {
+      const { bars } = parseYahoo(await getJson(RELAY(`${YAHOO}?range=1d&interval=5m&includePrePost=false`), 9000));
+      if (bars.length) {
+        state.intraday = bars;
+        syncButtons();
+        if (state.range === '1D') draw();
+      }
+    } catch { /* 1D stays disabled; daily ranges are unaffected */ }
+    finally { state.fetchingIntraday = false; }
+  }
+
+  function boot() {
+    svg = $('chart-svg');
+    stage = $('chart-stage');
+    for (const b of document.querySelectorAll('#market-chart [data-range]'))
+      b.onclick = () => { state.range = b.dataset.range; state.hover = null; draw(); };
+    for (const b of document.querySelectorAll('#market-chart [data-type]'))
+      b.onclick = () => { state.type = b.dataset.type; state.hover = null; draw(); };
+    svg.addEventListener('pointermove', onMove);
+    svg.addEventListener('pointerdown', onMove);
+    svg.addEventListener('pointerleave', onLeave);
+    if ('ResizeObserver' in window) observer = new ResizeObserver(() => { if (state.daily.length && !state.failed) draw(); });
+    if (observer) observer.observe(stage);
+
+    showState('Loading NVDA market data\u2026', 'Reading daily candles from a keyless public source.');
+    state.loading = true;
+    (async () => {
+      try { await loadLive(); }
+      catch { try { await loadSnapshot(); } catch { /* handled below */ } }
+      state.loading = false;
+      if (!state.daily.length) {
+        state.failed = true;
+        showState('Market chart unavailable', 'The public NVDA price source did not answer from this browser. No candles are shown, and no figure in this demo depends on this panel.');
+        $('chart-price').textContent = '\u2014';
+        $('chart-change').textContent = '';
+        $('chart-read').textContent = 'Market chart unavailable';
+        $('chart-lastclose').textContent = 'Unavailable';
+        $('chart-gap').textContent = 'Unavailable';
+        $('chart-prov').textContent = 'No market data was drawn.';
+        syncButtons();
+        return;
+      }
+      draw();
+      if (!state.intraday.length) void loadIntraday();
+    })();
+  }
+
+  return { boot };
+})();
 if (app){
   $('series').onchange = () => choose(Number($('series').value));
   $('lots').oninput = render;
@@ -986,6 +1350,7 @@ if (app){
   $('buy').onclick = () => transact('buy');
   $('exercise').onclick = () => transact('exercise');
   $('faucet').onclick = faucet;
+  void chart.boot();
 }
 
 // Startup: render first, then load viem so a blocked CDN does not hide the example ticket.
