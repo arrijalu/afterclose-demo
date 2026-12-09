@@ -3,74 +3,228 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f4ef">
 <title>Afterclose | Base Sepolia demo</title>
 <meta name="description" content="Afterclose: fully collateralised, physically settled call and put options on a mock tokenised stock. Base Sepolia testnet demo, no real value.">
 <style>
-:root{color-scheme:light;--paper:#faf9f5;--ink:#14231e;--muted:#4b5953;--line:#d5ddd7;--blue:#184ca7;--soft:#eaf1eb}
+:root{
+  color-scheme:light;
+  --paper:#f6f4ef;--surface:#ffffff;--ink:#14130f;--muted:#5f5c53;
+  --line:#dcd7cb;--line-strong:#b9b3a4;
+  --accent:#c33a18;--accent-soft:#fbe8e2;
+  --up:#1c6b45;--down:#a83318;
+  --night:#16150f;--night-line:#2e2c24;--paper-dim:#d3cfc3;
+  --display:ui-serif,Georgia,"Iowan Old Style","Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
-a{color:var(--blue);text-underline-offset:.2em}
-button,input,select{font:inherit}
-button,.cta{display:inline-block;padding:.52rem .7rem;border:1px solid var(--blue);background:var(--blue);color:white;border-radius:.35rem;cursor:pointer;text-decoration:none}
-button:disabled{cursor:not-allowed;background:#e6ece8;border-color:#c3d0c7;color:#4b5953}
-.quiet{background:white;color:var(--blue)}
-:focus-visible{outline:3px solid #a6550d;outline-offset:3px}
-header{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
-.bar,main,footer{width:min(100% - 2rem,77rem);margin:auto}
-.bar{min-height:4rem;padding:.65rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.3rem}
-.brand{font-weight:800;font-size:1.35rem;letter-spacing:-.045em;color:var(--ink);text-decoration:none}
-.badge,.tag{background:var(--soft);color:#14523e;border-radius:.25rem;padding:.22rem .45rem;font-size:.84rem}
-nav,.actions{display:flex;flex-wrap:wrap;gap:.5rem 1rem}
-nav{margin-left:auto;font-size:.9rem}
-main{padding:1.6rem 0 3rem}
-h1,h2,h3{line-height:1.15;letter-spacing:-.035em;margin:.15em 0 .55em}
-h1{font-size:clamp(2rem,5vw,3.2rem)}
-h2{font-size:clamp(1.45rem,4vw,2rem)}
-h3{font-size:1.12rem}
-p{max-width:78ch;margin:.5em 0 1em}
-.small,figcaption{font-size:.875rem;color:var(--muted)}
-.mono{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
-.strong{font-weight:730}
-.rule,#site section+section{margin-top:2rem;border-top:1px solid var(--line);padding-top:1.35rem}
-.scroller{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:.45rem;background:white}
-table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums}
-th,td{padding:.6rem .68rem;border-bottom:1px solid var(--line);vertical-align:top}
-thead th{background:var(--soft);font-size:.84rem;line-height:1.3}
-tbody tr:last-child>*{border-bottom:0}
-.markets td:nth-child(4){min-width:13rem}
-.markets td:nth-child(5){min-width:8.7rem}
-.markets td:last-child{white-space:nowrap}
-.two,.trade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}
-.trade-grid{grid-template-columns:minmax(0,2.3fr) minmax(20rem,1fr)}
-.trade-grid>*{min-width:0}
-.card,figure{background:white;border:1px solid var(--line);border-radius:.5rem;padding:1rem;margin:0}
-.card p:last-child{margin-bottom:0}
-.chart{display:block;width:min(100%,39rem);height:auto;margin:auto}
-.chart text{font-family:system-ui,sans-serif;fill:var(--ink)}
-.chart .grid{stroke:#d5ddd7}
-.chart .path{stroke:var(--blue);stroke-width:3;stroke-dasharray:6 5;fill:none}
-.chart circle{fill:var(--blue);stroke:white;stroke-width:2}
-figcaption{margin-top:.25rem}
-dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.45rem;font-variant-numeric:tabular-nums}
-dt{overflow-wrap:anywhere}
-dd{margin:0;text-align:right;overflow-wrap:anywhere}
-.calc{max-width:35rem}
-.calc input{width:100%;accent-color:var(--blue)}
-.actions{gap:.5rem;margin-top:.65rem}
-.controls{display:flex;flex-wrap:wrap;gap:.65rem}
-.controls label{display:grid;gap:.1rem}
-.controls input{width:6.5rem}
-input:not([type=range]),select{padding:.35rem;border:1px solid #87998d;border-radius:.25rem;background:white;color:var(--ink)}
-details{border-bottom:1px solid var(--line);padding:.65rem 0}
-summary{cursor:pointer;font-weight:650}
-footer{border-top:1px solid var(--line);padding:1rem 0 2rem}
-.selected{background:#edf5ff}
+html{-webkit-text-size-adjust:100%}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.62 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none;text-underline-offset:.22em}
+a:hover{text-decoration:underline}
+::selection{background:var(--accent-soft);color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* chrome */
+header{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line-strong)}
+.bar,main,footer{width:min(100% - 2rem,74rem);margin:auto}
+.bar{min-height:3.9rem;padding:.7rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1.4rem}
+.brand{font-family:var(--display);font-size:1.55rem;line-height:1;letter-spacing:-.015em;color:var(--ink)}
+.brand:hover{text-decoration:none;color:var(--accent)}
+.badge{font:600 .64rem/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-strong);border-radius:2px;padding:.22rem .42rem;white-space:nowrap}
+nav{display:flex;flex-wrap:wrap;gap:.3rem 1.05rem;margin-left:auto}
+nav a{font:600 .67rem/1.7 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+nav a:hover{color:var(--accent);text-decoration:none}
+
+/* type */
+main{padding:0 0 4.5rem}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:-.015em;line-height:1.08;margin:0 0 .45em}
+h1{font-size:clamp(2.5rem,6.2vw,4.5rem);line-height:1.02;letter-spacing:-.022em;max-width:22ch}
+h2{font-size:clamp(1.55rem,3.1vw,2.3rem);line-height:1.1}
+h3{font-size:1.1rem;line-height:1.25}
+p{max-width:70ch;margin:.55em 0 1em}
+.eyebrow,.label{font:600 .67rem/1.6 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 .9rem}
+.standfirst{font-size:clamp(1.02rem,1.5vw,1.18rem);line-height:1.55;max-width:52ch;margin:1.15rem 0 0;color:var(--ink)}
+.small,figcaption{font-size:.845rem;line-height:1.55;color:var(--muted)}
+.mono{font-family:var(--mono);overflow-wrap:anywhere}
+.strong{font-weight:650}
+.accent{color:var(--accent)}
+.nw{white-space:nowrap}
 .skip{position:absolute;left:-100vw}
-.skip:focus{left:.5rem;top:.5rem;z-index:2}
+.skip:focus{left:.5rem;top:.5rem;z-index:30;background:var(--surface);padding:.5rem .7rem;border:1px solid var(--line-strong);border-radius:2px}
 [hidden]{display:none!important}
-.notice{background:white;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:.35rem;padding:.6rem .8rem;margin:.75rem 0}
-@media(max-width:950px){.trade-grid{grid-template-columns:minmax(0,1fr)}nav{margin-left:0}}
-@media(max-width:600px){.two{grid-template-columns:1fr}.bar,main,footer{width:calc(100% - 1.25rem)}th,td{padding:.48rem}.comparison td{min-width:9rem}.card,figure{padding:.68rem}}
+
+/* rhythm */
+#markets{padding-top:clamp(2rem,5vw,3.4rem)}
+#site > section{margin-top:clamp(2.4rem,5vw,3.6rem);padding-top:clamp(1.5rem,3vw,2.2rem);border-top:1px solid var(--line)}
+#site > .night{margin-top:clamp(2.4rem,5vw,3.6rem);border-top:0;padding-top:0}
+#site > #desknote{border-top:0;padding-top:0;margin-top:clamp(2.2rem,4.5vw,3rem)}
+.split{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:clamp(1.5rem,4vw,3.6rem);align-items:start}
+.split .rail h2{margin-top:0}
+.split .body>:first-child{margin-top:0}
+.sub{margin:0 0 2.2rem}
+.sub:last-child{margin-bottom:0}
+.two,.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.4rem,4vw,3rem);align-items:start}
+.trade-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(21rem,26rem);gap:clamp(1.4rem,3vw,2.4rem);align-items:start}
+.trade-grid>*{min-width:0}
+
+/* desk note pull-quote */
+#desknote{padding:clamp(2.2rem,6vw,4.2rem) 0 clamp(1.6rem,4vw,3rem);text-align:center}
+#desknote blockquote{margin:0 auto;max-width:36ch;font-family:var(--display);font-size:clamp(1.6rem,3.6vw,2.6rem);line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+#desknote .label{margin:1.35rem auto 0;color:var(--muted);text-align:center}
+
+/* night band */
+.night{
+  background:var(--night);color:var(--paper-dim);
+  margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);
+  padding:clamp(2.4rem,5vw,3.6rem) 0;
+}
+.night > .wrap{width:min(100% - 2rem,74rem);margin:0 auto}
+.night h2,.night h3{color:#f2eee3}
+.night .small,.night figcaption{color:#a9a396}
+.night .cols > article + article{border-left:1px solid var(--night-line);padding-left:clamp(1rem,3vw,2.4rem)}
+.night .cols p{font-size:.95rem;line-height:1.6}
+.night .cols b{color:#f2eee3;font-weight:600}
+.chart{display:block;width:min(100%,36rem);height:auto;margin:0 auto}
+.chart text{font-family:var(--mono);fill:var(--ink)}
+.chart .grid{stroke:var(--line)}
+.chart .path{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:5 5;fill:none}
+.chart circle{fill:var(--accent);stroke:var(--paper);stroke-width:2}
+.night .chart .grid{stroke:var(--night-line)}
+.night .chart .path{stroke:var(--accent)}
+.night .chart circle{fill:var(--accent);stroke:var(--night)}
+.night .chart text{fill:var(--paper-dim)}
+figure{margin:1.7rem 0 0}
+figcaption{margin-top:.6rem;max-width:52ch}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,2.5rem);margin:2.2rem 0 .4rem;padding:1.7rem 0;border-top:1px solid var(--night-line);border-bottom:1px solid var(--night-line)}
+.stats > div{min-width:0}
+.stats dt{font-family:var(--display);font-size:clamp(2.1rem,4.4vw,3.3rem);line-height:1;letter-spacing:-.02em;color:#f2eee3;font-variant-numeric:lining-nums}
+.stats dd .sep{color:var(--accent);padding:0 .3em}
+.stats dd{margin:.55rem 0 0;font:600 .64rem/1.45 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--paper-dim);opacity:.72;max-width:24ch}
+
+/* tables */
+.scroller{max-width:100%;overflow:auto;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line);background:transparent;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:.68rem .72rem;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font:600 .64rem/1.35 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:transparent;border-bottom:1px solid var(--line-strong)}
+tbody th{font-family:var(--display);font-weight:400;font-size:1rem;letter-spacing:0;white-space:nowrap}
+tbody tr:last-child>*{border-bottom:0}
+.markets{font-size:.86rem}
+.markets td{font-family:var(--mono);font-size:.75rem;line-height:1.4;padding:.45rem .5rem;hyphens:none}
+.markets td:nth-child(2),.markets td:nth-child(3),.markets td:nth-child(6){text-align:right}
+.markets th:nth-child(2),.markets th:nth-child(3),.markets th:nth-child(6){text-align:right}
+.markets td:last-child{font-family:var(--sans);font-size:.8rem;white-space:nowrap}
+.markets td:nth-child(3){white-space:nowrap}
+.markets td:nth-child(4){min-width:10.3rem}
+.markets td:nth-child(5){min-width:7.2rem}
+.markets td:nth-child(7){min-width:8.6rem}
+.markets td:nth-child(8){min-width:6.6rem}
+.markets td:nth-child(9){white-space:nowrap}
+#reserve-table td,#credits-table td,#history-table td,#position-table td,#directory td{font-family:var(--mono);font-size:.79rem;line-height:1.45}
+#reserve-table td:first-child,#credits-table td:first-child,#history-table td:first-child,#position-table td:first-child,#directory td:first-child{font-family:var(--sans);font-size:.86rem}
+#reserve-table td:nth-child(2),#credits-table td:nth-child(3){font-size:.66rem;letter-spacing:-.02em;min-width:11rem}
+#comparison-table th,#comparison-table td{border-bottom:1px solid var(--line)}
+#comparison-table td+td,#comparison-table th+th{border-left:1px solid var(--line)}
+#comparison-table td{font-size:.87rem;line-height:1.5}
+#comparison-table tbody th{white-space:normal;font-size:1.02rem}
+#comparison-table td:last-child{font-weight:500}
+#divergence-table td{font-size:.87rem;line-height:1.5}
+#divergence-table tbody th{white-space:normal;font-size:1rem}
+.comparison td{min-width:9rem}
+.selected{background:var(--accent-soft)}
+
+/* controls and buttons */
+button,.cta{display:inline-block;padding:.5rem .78rem;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:2px;cursor:pointer;text-decoration:none;font:600 .8rem/1.2 var(--sans);letter-spacing:.01em}
+button:hover,.cta:hover{text-decoration:none;background:#a82f13;border-color:#a82f13}
+.quiet{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.quiet:hover{background:transparent;color:var(--accent);border-color:var(--accent)}
+button:disabled{background:transparent;border-color:var(--line);color:#a39d8e;cursor:not-allowed}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:.42rem;margin-top:.7rem}
+.actions #connect,.actions #switch{grid-column:1/-1}
+input:not([type=range]):not([type=checkbox]),select{padding:.4rem .45rem;border:1px solid var(--line-strong);border-radius:2px;background:var(--surface);color:var(--ink);font-family:var(--mono);font-size:.84rem}
+input[type=checkbox]{accent-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:.5rem 0 0}
+.controls{display:flex;flex-wrap:wrap;gap:.7rem 1rem}
+.controls label{display:grid;gap:.25rem;font:600 .63rem/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.controls input{width:6rem}
+
+/* ticket */
+.card{background:var(--surface);border:1px solid var(--line-strong);border-radius:6px;padding:1.1rem 1.1rem 1rem}
+.ticket{position:sticky;top:4.9rem;box-shadow:0 24px 48px -36px rgba(20,19,15,.6)}
+.ticket h2{font-size:1.45rem;margin-bottom:.7rem;padding-bottom:.55rem;border-bottom:1px solid var(--line-strong)}
+.ticket p{margin:.5em 0 .7em}
+.ticket dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,12.9rem);gap:0;margin:.7rem 0 .9rem;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.ticket dt{padding:.42rem .4rem .42rem 0;border-bottom:1px solid var(--line);font-size:.735rem;line-height:1.35;color:var(--muted)}
+.ticket dd{margin:0;padding:.42rem 0 .42rem .6rem;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);font-size:.74rem;line-height:1.4;overflow-wrap:break-word;text-wrap:pretty}
+#ticket-values dt:nth-of-type(4),#ticket-values dd:nth-of-type(4){color:var(--accent);font-weight:650}
+#mode{color:var(--muted);font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;margin:.2rem 0 .9rem}
+.notice{margin:.9rem 0 0;padding:.7rem .8rem;border:1px solid var(--line);border-left:2px solid var(--line-strong);border-radius:2px;background:var(--paper)}
+.notice button{margin:.35rem 0 0}
+
+/* calculator */
+.calc{margin:0 0 1.4rem;padding:1.3rem 0 1rem;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line)}
+.calc > label{font:600 .67rem/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+#price{font-family:var(--mono);font-size:.85rem;color:var(--ink)}
+.calc dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;margin:1.1rem 0 0;font-variant-numeric:tabular-nums}
+.calc dt,.calc dd{padding:.5rem 0;border-bottom:1px solid var(--line);margin:0}
+.calc dt{color:var(--muted);font-size:.88rem}
+.calc dd{text-align:right;font-family:var(--mono);font-size:.9rem}
+.calc dd#payoff{font-family:var(--display);font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.1;letter-spacing:-.01em}
+.calc dt:nth-of-type(5),.calc dd:nth-of-type(5){color:var(--accent)}
+.calc dt.strong,.calc dd.strong{font-weight:650}
+
+/* faq */
+.faq .qa{max-width:none}
+details{border-top:1px solid var(--line);padding:.85rem 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:var(--display);font-size:1.08rem;line-height:1.32;list-style:none;display:flex;gap:1rem;justify-content:space-between;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono);font-size:.95rem;color:var(--muted);flex:none}
+details[open] summary::after{content:"\2013"}
+details p{color:var(--muted);max-width:64ch;font-size:.93rem;line-height:1.6;margin:.7rem 0 .3rem}
+
+/* quiet print */
+#not-live h2,#rights h2{font-size:clamp(1.2rem,2.1vw,1.5rem)}
+#not-live ul{columns:2;column-gap:2.5rem;padding-left:1.1rem;max-width:72ch}
+#not-live li{margin:0 0 .5rem;font-size:.85rem;line-height:1.5;color:var(--muted);break-inside:avoid}
+#rights p,#rights .small{font-size:.85rem;line-height:1.6;color:var(--muted)}
+#rights p strong{color:var(--ink)}
+
+/* app positions */
+#positions h2{font-size:clamp(1.4rem,2.6vw,1.9rem)}
+#positions{margin-top:clamp(2.4rem,5vw,3.6rem);padding-top:clamp(1.5rem,3vw,2.2rem);border-top:1px solid var(--line)}
+
+footer{border-top:1px solid var(--line-strong);padding:1.4rem 0 2.6rem;font:500 .72rem/1.7 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+footer a{text-decoration:underline}
+
+@media(max-width:950px){
+  .trade-grid{grid-template-columns:minmax(0,1fr)}
+  .ticket{position:static}
+  .split{grid-template-columns:minmax(0,1fr);gap:1.3rem}
+  nav{margin-left:0}
+  .two,.cols{grid-template-columns:1fr}
+  .night .cols > article + article{border-left:0;padding-left:0;border-top:1px solid var(--night-line);padding-top:1.4rem}
+}
+@media(max-width:760px){
+  /* tables keep their columns and scroll inside their own container instead of crushing */
+  #reserve-table table,#credits-table table,#history-table table,#directory table,
+  #position-table table,#comparison-table table,#divergence-table table{min-width:38rem}
+}
+@media(max-width:600px){
+  .bar,main,footer,.night > .wrap{width:calc(100% - 1.3rem)}
+  th,td{padding:.5rem .55rem}
+  .stats{grid-template-columns:1fr;gap:1.3rem}
+  .stats > div{display:flex;align-items:baseline;gap:1rem}
+  .stats dd{margin:0}
+  #not-live ul{columns:1}
+  .actions{grid-template-columns:1fr 1fr}
+  .calc dt,.calc dd{font-size:.83rem}
+}
 </style>
 </head>
 <body>
@@ -84,9 +238,9 @@ footer{border-top:1px solid var(--line);padding:1rem 0 2rem}
 <noscript>Enable JavaScript to view markets and use the demo.</noscript>
 
 <section id="markets">
+  <p class="eyebrow">Mock NVDAc · Base Sepolia · No value</p>
   <h1 id="market-heading">Markets</h1>
-  <p class="strong">Mock NVDAc · Base Sepolia · No value</p>
-  <p id="market-intro">Prepaid call and put options on one mock stock token. Each sold lot has its delivery asset reserved before purchase. Exercise before expiry to exchange tokens at the fixed strike.</p>
+  <p id="market-intro" class="standfirst">Prepaid call and put options on one mock stock token. Each sold lot has its delivery asset reserved before purchase. Exercise before expiry to exchange tokens at the fixed strike.</p>
   <div id="market-layout">
     <div>
       <div id="market-table"></div>
@@ -94,7 +248,7 @@ footer{border-top:1px solid var(--line);padding:1rem 0 2rem}
       <p class="small">A lot is one whole mock token. The demo started with 10 funded lots per side. Fillable lots count what can be bought under the current ask and backing; they do not measure broader market depth. Maker asks last up to 300 seconds.</p>
       <p class="small">Single-maker demo desk: one configured maker posts both asks. <span id="basis-note">Reading the issuer display multiplier…</span></p>
     </div>
-    <aside id="ticket" class="card" hidden>
+    <aside id="ticket" class="card ticket" hidden>
       <h2>Ticket</h2>
       <div class="controls">
         <label>Series<select id="series"><option value="1">CALL</option><option value="2">PUT</option></select></label>
@@ -123,7 +277,7 @@ footer{border-top:1px solid var(--line);padding:1rem 0 2rem}
   </div>
 </section>
 
-<section id="positions" class="rule" hidden>
+<section id="positions" hidden>
   <h2>Positions</h2>
   <p id="position-status" role="status">Connect to read the lots held by your wallet.</p>
   <div id="position-table"></div>
@@ -132,56 +286,73 @@ footer{border-top:1px solid var(--line);padding:1rem 0 2rem}
 </section>
 
 <div id="site" hidden>
-  <section id="weekend" class="rule">
-    <h2>The weekend, in one call</h2>
-    <figure>
-      <svg class="chart" viewBox="0 0 440 216" role="img" aria-labelledby="chart-title chart-desc">
-        <title id="chart-title">Illustrative mock token price</title>
-        <desc id="chart-desc">Reference 100, Saturday 75, before expiry 112 Mock USDC per whole token. Three hypothetical points.</desc>
-        <text x="10" y="18" font-size="14">Mock USDC per whole token</text>
-        <path class="grid" d="M46 56H426M46 116H426M46 176H426"/>
-        <g font-size="12" text-anchor="end"><text x="40" y="60">110</text><text x="40" y="120">90</text><text x="40" y="180">70</text></g>
-        <path class="path" d="M81 86L220 161L366 50"/>
-        <circle cx="81" cy="86" r="5"/><circle cx="220" cy="161" r="5"/><circle cx="366" cy="50" r="5"/>
-        <g font-size="16" font-weight="700" text-anchor="middle"><text x="81" y="74">100</text><text x="220" y="149">75</text><text x="366" y="38">112</text></g>
-        <g font-size="14" text-anchor="middle"><text x="81" y="200">Reference</text><text x="220" y="200">Saturday</text><text x="366" y="200">Before expiry</text></g>
-      </svg>
-      <figcaption>Three hypothetical prices. The lines connect the checkpoints; they show neither actual trades nor live marks.</figcaption>
-    </figure>
-    <div class="two" style="margin-top:1rem">
-      <article class="card">
-        <h3>U.S. shares · 32.5 h/week</h3>
-        <p><b>Friday.</b> The regular share session closes.</p>
-        <p><b>Saturday.</b> The regular share market is closed.</p>
-        <p><b>Next regular session.</b> Shares ordinarily reopen Monday, subject to holidays.</p>
-      </article>
-      <article class="card">
-        <h3>On-chain token markets · 168 h/week</h3>
-        <p><b>At entry.</b> The reference price is 100 Mock USDC. You buy one prepaid call with a 100.00 strike and a 1.99 premium.</p>
-        <p><b>At 75.</b> A hypothetical leveraged long perp is liquidated when its venue’s mark crosses its liquidation threshold. The prepaid call holder can wait without topping up.</p>
-        <p><b>At 112, before expiry.</b> Pay 100.00 Mock USDC and receive the token. At the example mark, the option has 10.01 Mock USDC of net value after premium, before gas and any sale slippage. Exercise itself does not sell the token.</p>
-      </article>
-    </div>
-    <p class="small">Hours: regular U.S. share sessions run 09:30–16:00 New York, 32.5 hours a week; pre-, post- and overnight sessions add up to 60.5 hours; the Friday close to Monday open is about 75 hours. An on-chain token market can be reachable 168 hours a week, which is availability, not liquidity.</p>
-    <p>If the call instead expires worthless, the option loss is 1.99 Mock USDC, with gas paid separately. The weekly hours describe regular share sessions and potential on-chain access, not guaranteed liquidity or a live weekend quote.</p>
+
+  <section id="desknote" aria-label="Afterclose desk note">
+    <blockquote>If the call instead expires worthless, the option loss is <span class="accent nw">1.99 Mock USDC</span>, with gas paid separately.</blockquote>
+    <p class="label">Afterclose desk note</p>
   </section>
 
-  <section id="calculator">
-    <h2>Model the call payoff</h2>
-    <div class="card calc">
-      <label for="expected">Expected token price</label> · <output id="price" for="expected">112.00 Mock USDC per token</output>
-      <input id="expected" type="range" min="0" max="15000" value="11200" aria-describedby="calc-note">
-      <dl>
-        <dt>Scenario reference mark</dt><dd>100.00 Mock USDC</dd>
-        <dt>Premium per lot</dt><dd>1.99 Mock USDC</dd>
-        <dt>Option cost</dt><dd>1.99 Mock USDC</dd>
-        <dt>Break-even</dt><dd>101.99 Mock USDC per token</dd>
-        <dt>Maximum option loss</dt><dd>1.99 Mock USDC</dd>
-        <dt class="strong">Modeled net payoff</dt><dd class="strong" id="payoff">+10.01 Mock USDC</dd>
+  <section id="weekend" class="night">
+    <div class="wrap">
+      <h2>The weekend, in one call</h2>
+      <figure>
+        <svg class="chart" viewBox="0 0 440 216" role="img" aria-labelledby="chart-title chart-desc">
+          <title id="chart-title">Illustrative mock token price</title>
+          <desc id="chart-desc">Reference 100, Saturday 75, before expiry 112 Mock USDC per whole token. Three hypothetical points.</desc>
+          <text x="10" y="18" font-size="14">Mock USDC per whole token</text>
+          <path class="grid" d="M46 56H426M46 116H426M46 176H426"/>
+          <g font-size="12" text-anchor="end"><text x="40" y="60">110</text><text x="40" y="120">90</text><text x="40" y="180">70</text></g>
+          <path class="path" d="M81 86L220 161L366 50"/>
+          <circle cx="81" cy="86" r="5"/><circle cx="220" cy="161" r="5"/><circle cx="366" cy="50" r="5"/>
+          <g font-size="16" font-weight="700" text-anchor="middle"><text x="81" y="74">100</text><text x="220" y="149">75</text><text x="366" y="38">112</text></g>
+          <g font-size="14" text-anchor="middle"><text x="81" y="200">Reference</text><text x="220" y="200">Saturday</text><text x="366" y="200">Before expiry</text></g>
+        </svg>
+        <figcaption>Three hypothetical prices. The lines connect the checkpoints; they show neither actual trades nor live marks.</figcaption>
+      </figure>
+      <div class="cols" style="margin-top:2rem">
+        <article>
+          <h3>U.S. shares · 32.5 h/week</h3>
+          <p><b>Friday.</b> The regular share session closes.</p>
+          <p><b>Saturday.</b> The regular share market is closed.</p>
+          <p><b>Next regular session.</b> Shares ordinarily reopen Monday, subject to holidays.</p>
+        </article>
+        <article>
+          <h3>On-chain token markets · 168 h/week</h3>
+          <p><b>At entry.</b> The reference price is 100 Mock USDC. You buy one prepaid call with a 100.00 strike and a 1.99 premium.</p>
+          <p><b>At 75.</b> A hypothetical leveraged long perp is liquidated when its venue’s mark crosses its liquidation threshold. The prepaid call holder can wait without topping up.</p>
+          <p><b>At 112, before expiry.</b> Pay 100.00 Mock USDC and receive the token. At the example mark, the option has 10.01 Mock USDC of net value after premium, before gas and any sale slippage. Exercise itself does not sell the token.</p>
+        </article>
+      </div>
+      <dl class="stats">
+        <div><dt>168</dt><dd>hours a week <span class="sep">/</span> an on-chain token market can be reachable</dd></div>
+        <div><dt>32.5</dt><dd>hours a week <span class="sep">/</span> regular U.S. share sessions</dd></div>
+        <div><dt>75</dt><dd>hours <span class="sep">/</span> the Friday close to Monday open</dd></div>
       </dl>
+      <p class="small">Hours: regular U.S. share sessions run 09:30–16:00 New York, 32.5 hours a week; pre-, post- and overnight sessions add up to 60.5 hours; the Friday close to Monday open is about 75 hours. An on-chain token market can be reachable 168 hours a week, which is availability, not liquidity.</p>
+      <p class="small">The weekly hours describe regular share sessions and potential on-chain access, not guaranteed liquidity or a live weekend quote.</p>
     </div>
-    <p id="calc-note">Move the slider to change the expected token price. The premium and maximum option loss stay fixed. This shows intrinsic value less premium for one call lot, before gas and any sale slippage. It is a scenario, not a quote or a time-value estimate.</p>
-    <p>The 1.99 premium is fixed for this demo example. A 55% annual-volatility assumption for at-the-money pricing is our own design choice, not an observed volatility estimate.</p>
+  </section>
+
+  <section id="calculator" class="split">
+    <div class="rail">
+      <h2>Model the call payoff</h2>
+    </div>
+    <div class="body">
+      <div class="calc">
+        <label for="expected">Expected token price</label> · <output id="price" for="expected">112.00 Mock USDC per token</output>
+        <input id="expected" type="range" min="0" max="15000" value="11200" aria-describedby="calc-note">
+        <dl>
+          <dt>Scenario reference mark</dt><dd>100.00 Mock USDC</dd>
+          <dt>Premium per lot</dt><dd>1.99 Mock USDC</dd>
+          <dt>Option cost</dt><dd>1.99 Mock USDC</dd>
+          <dt>Break-even</dt><dd>101.99 Mock USDC per token</dd>
+          <dt>Maximum option loss</dt><dd>1.99 Mock USDC</dd>
+          <dt class="strong">Modeled net payoff</dt><dd class="strong" id="payoff">+10.01 Mock USDC</dd>
+        </dl>
+      </div>
+      <p id="calc-note" class="small">Move the slider to change the expected token price. The premium and maximum option loss stay fixed. This shows intrinsic value less premium for one call lot, before gas and any sale slippage. It is a scenario, not a quote or a time-value estimate.</p>
+      <p class="small">The 1.99 premium is fixed for this demo example. A 55% annual-volatility assumption for at-the-money pricing is our own design choice, not an observed volatility estimate.</p>
+    </div>
   </section>
 
   <section id="comparison">
@@ -189,37 +360,56 @@ footer{border-top:1px solid var(--line);padding:1rem 0 2rem}
     <div id="comparison-table"></div>
   </section>
 
-  <section id="reserves">
-    <h2>Proof of reserves</h2>
-    <p>Compare each vault's balance with its obligations in the same asset. Obligations include funded unsold lots, sold exercise reserves and outstanding credits, wherever they apply. A positive balance does not guarantee transfer. This check covers the demo escrows only.</p>
-    <h3>Vault collateral and obligations</h3>
-    <p id="reserve-status" class="small strong">Reading vault balances…</p>
-    <div id="reserve-table"></div>
-    <h3>Claimable credits</h3>
-    <p id="credits-status" class="small">Reading credits…</p>
-    <div id="credits-table"></div>
-    <h3>Contract directory</h3>
-    <div id="directory"></div>
+  <section id="reserves" class="split">
+    <div class="rail">
+      <h2>Proof of reserves</h2>
+      <p class="small">Compare each vault's balance with its obligations in the same asset. Obligations include funded unsold lots, sold exercise reserves and outstanding credits, wherever they apply. A positive balance does not guarantee transfer. This check covers the demo escrows only.</p>
+    </div>
+    <div class="body">
+      <div class="sub">
+        <h3>Vault collateral and obligations</h3>
+        <p id="reserve-status" class="small strong">Reading vault balances…</p>
+        <div id="reserve-table"></div>
+      </div>
+      <div class="sub">
+        <h3>Claimable credits</h3>
+        <p id="credits-status" class="small">Reading credits…</p>
+        <div id="credits-table"></div>
+      </div>
+      <div class="sub">
+        <h3>Contract directory</h3>
+        <div id="directory"></div>
+      </div>
+    </div>
   </section>
 
-  <section id="history">
-    <h2>Exercise history</h2>
-    <button id="refresh-history" class="quiet">Refresh history</button>
-    <p id="history-status" role="status">Checking exercise events…</p>
-    <p id="history-scope" class="small"></p>
-    <div id="history-table"></div>
+  <section id="history" class="split">
+    <div class="rail">
+      <h2>Exercise history</h2>
+      <button id="refresh-history" class="quiet">Refresh history</button>
+    </div>
+    <div class="body">
+      <p id="history-status" role="status">Checking exercise events…</p>
+      <p id="history-scope" class="small"></p>
+      <div id="history-table"></div>
+    </div>
   </section>
 
-  <section id="faq">
-    <h2>FAQ</h2>
-    <details><summary>Can the maker take my backing?</summary><p>Sold lots are reserved until exercise or expiry. The reserve panel shows what the vault holds and owes. It cannot guarantee that either asset will transfer.</p></details>
-    <details><summary>Can the issuer freeze the escrow or change the token?</summary><p>The underlying token standard gives the issuer powers to pause features, mint tokens, burn tokens and seize tokens. A transfer pause or seizure can prevent delivery even if the terms of the option have not changed. The demo does not promise an expiry extension or recovery.</p></details>
-    <details><summary>Can an expired quote or stale mark stop exercise?</summary><p>Neither changes a position you already hold. Exercise uses fixed token quantities and no price feed. It must confirm before expiry, and both transfers must succeed.</p></details>
-    <details><summary>What do I need at exercise?</summary><p>For a call, deliver the strike in Mock USDC and receive the token. For a put, deliver the token and receive the strike in Mock USDC. Have testnet gas and enough of the input asset.</p></details>
-    <details><summary>Who sets the premium and who pays the fee?</summary><p>The maker posts the ask. The fixed demo premium is 1.99 Mock USDC per lot. Our own at-the-money pricing design uses a 55% annual-volatility assumption. The buyer pays exactly the premium; 10 bps is deducted from that amount as a protocol credit, and the maker is credited the remainder. Gas is separate.</p></details>
-    <details><summary>Can I lose more than the premium?</summary><p>The standalone buyer’s maximum option loss is the premium. Gas is separate. That limit does not cover the token after delivery, a separate holding, or the maker’s exposure.</p></details>
-    <details><summary>Can I sell instead of exercising, or rely on auto-exercise?</summary><p>There is no secondary market in the app. A transferable receipt does not guarantee an exit. The app does not exercise for you; exercise rights end at the cutoff.</p></details>
-    <details><summary>Is this a real stock position?</summary><p>No. These mock tokens have no real value and confer no ownership, voting or dividend rights.</p></details>
+  <section id="faq" class="split faq">
+    <div class="rail">
+      <p class="label">Afterclose</p>
+      <h2>FAQ</h2>
+    </div>
+    <div class="body qa">
+      <details><summary>Can the maker take my backing?</summary><p>Sold lots are reserved until exercise or expiry. The reserve panel shows what the vault holds and owes. It cannot guarantee that either asset will transfer.</p></details>
+      <details><summary>Can the issuer freeze the escrow or change the token?</summary><p>The underlying token standard gives the issuer powers to pause features, mint tokens, burn tokens and seize tokens. A transfer pause or seizure can prevent delivery even if the terms of the option have not changed. The demo does not promise an expiry extension or recovery.</p></details>
+      <details><summary>Can an expired quote or stale mark stop exercise?</summary><p>Neither changes a position you already hold. Exercise uses fixed token quantities and no price feed. It must confirm before expiry, and both transfers must succeed.</p></details>
+      <details><summary>What do I need at exercise?</summary><p>For a call, deliver the strike in Mock USDC and receive the token. For a put, deliver the token and receive the strike in Mock USDC. Have testnet gas and enough of the input asset.</p></details>
+      <details><summary>Who sets the premium and who pays the fee?</summary><p>The maker posts the ask. The fixed demo premium is 1.99 Mock USDC per lot. Our own at-the-money pricing design uses a 55% annual-volatility assumption. The buyer pays exactly the premium; 10 bps is deducted from that amount as a protocol credit, and the maker is credited the remainder. Gas is separate.</p></details>
+      <details><summary>Can I lose more than the premium?</summary><p>The standalone buyer’s maximum option loss is the premium. Gas is separate. That limit does not cover the token after delivery, a separate holding, or the maker’s exposure.</p></details>
+      <details><summary>Can I sell instead of exercising, or rely on auto-exercise?</summary><p>There is no secondary market in the app. A transferable receipt does not guarantee an exit. The app does not exercise for you; exercise rights end at the cutoff.</p></details>
+      <details><summary>Is this a real stock position?</summary><p>No. These mock tokens have no real value and confer no ownership, voting or dividend rights.</p></details>
+    </div>
   </section>
 
   <section id="not-live">
@@ -243,7 +433,7 @@ footer{border-top:1px solid var(--line);padding:1rem 0 2rem}
     <p class="small">Roster's homepage describes fees on top of the premium while its fee documentation says the premium is all the buyer pays. We take the documented reading: the buyer pays exactly the premium and 10 bps is deducted from it as a protocol credit.</p>
   </section>
 
-  <section id="rights" class="rule">
+  <section id="rights">
     <h2>Rights and access</h2>
     <p><strong>Testnet only. Not available to U.S. persons.</strong> No real-asset trading is offered. The mock tokens and options confer no ownership of shares, no voting rights and no dividend rights. The exercise right concerns only the stated mock-token swap. Source verification does not constitute an audit.</p>
     <p class="small">Participants must be 18 or older and not subject to OFAC sanctions. The contracts are unaudited; the issuer of the underlying token can pause, mint, burn or seize tokens; Base Sepolia can be unavailable; the mock token is not a share and its price need not track any real stock; an issuer multiplier change does not alter raw option terms.</p>
