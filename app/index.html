@@ -132,7 +132,7 @@ tbody tr:last-child>*{border-bottom:0}
 #comparison-table td+td,#comparison-table th+th{border-left:1px solid var(--line)}
 #comparison-table td{font-size:.87rem;line-height:1.5}
 #comparison-table tbody th{white-space:normal;font-size:1.02rem}
-#comparison-table td:last-child{font-weight:500}
+#comparison-table td:nth-child(5){font-weight:500}
 #divergence-table td{font-size:.87rem;line-height:1.5}
 #divergence-table tbody th{white-space:normal;font-size:1rem}
 .comparison td{min-width:9rem}
@@ -261,6 +261,40 @@ footer a{text-decoration:underline}
   .actions{grid-template-columns:1fr 1fr}
   .calc dt,.calc dd{font-size:.83rem}
 }
+
+/* session clock, live stats strip, ticket guarantees (additive) */
+.session{background:var(--surface);border-bottom:1px solid var(--line)}
+.session-in{width:min(100% - 2rem,74rem);margin:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1.1rem;padding:.42rem 0}
+.session-in>span{font:600 .65rem/1.55 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.session .dot{display:inline-block;width:.46rem;height:.46rem;border-radius:50%;background:var(--line-strong);margin-right:.45rem;vertical-align:.04em}
+.session .dot.open{background:var(--up)}
+.session .dot.mid{background:var(--accent)}
+#session-state{color:var(--ink);letter-spacing:.09em}
+#session-detail{text-transform:none;letter-spacing:0;font-weight:500;font-size:.7rem}
+#session-bell{color:var(--ink);font-variant-numeric:tabular-nums}
+#session-time{font-variant-numeric:tabular-nums}
+#session-note{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500;font-size:.66rem}
+@media(max-width:760px){#session-note{margin-left:0;width:100%}}
+
+.stripe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:1.15rem 0 0;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line)}
+.stripe>div{padding:.62rem .9rem .62rem 0;border-right:1px solid var(--line);min-width:0;margin:0}
+.stripe>div:last-child{border-right:0;padding-right:0}
+.stripe dt{font:600 .62rem/1.5 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.stripe dd{margin:.15rem 0 0;font-family:var(--mono);font-size:.9rem;line-height:1.35;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stripe .hint{display:block;font:500 .66rem/1.4 var(--sans);color:var(--muted);letter-spacing:0;margin-top:.2rem}
+@media(max-width:760px){
+  .stripe{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stripe>div:nth-child(2n){border-right:0;padding-right:0}
+  .stripe>div:nth-child(n+3){border-top:1px solid var(--line);padding-top:.62rem}
+  #comparison-table table{min-width:54rem}
+}
+
+.guarantees{margin:.9rem 0 .7rem;padding:.75rem .85rem;border:1px solid var(--line);border-left:2px solid var(--accent);border-radius:2px;background:var(--paper)}
+.guarantees .label{margin:0 0 .45rem}
+.guarantees dl.checks{display:grid;grid-template-columns:minmax(0,7.2rem) minmax(0,1fr);gap:0;margin:0;border-top:1px solid var(--line);font-variant-numeric:normal}
+.guarantees dt{padding:.34rem .5rem .34rem 0;border-bottom:1px solid var(--line);font:600 .65rem/1.4 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.guarantees dd{margin:0;padding:.34rem 0;border-bottom:1px solid var(--line);text-align:left;font-family:var(--sans);font-size:.76rem;line-height:1.45;color:var(--ink);overflow-wrap:break-word}
+.guarantees dt:nth-last-of-type(1),.guarantees dd:nth-last-of-type(1){border-bottom:0}
 </style>
 </head>
 <body>
@@ -270,6 +304,15 @@ footer a{text-decoration:underline}
   <span class="badge">Base Sepolia testnet · No real value</span>
   <nav id="nav" aria-label="Primary navigation"></nav>
 </div></header>
+<div class="session" id="session" role="group" aria-label="New York market clock">
+  <div class="session-in">
+    <span><span class="dot" id="session-dot"></span><span id="session-state">New York</span></span>
+    <span id="session-detail">Reading the NYSE calendar…</span>
+    <span id="session-bell"></span>
+    <span id="session-time"></span>
+    <span id="session-note">Display only — pricing and contract terms are fixed</span>
+  </div>
+</div>
 <main id="main">
 <noscript>Enable JavaScript to view markets and use the demo.</noscript>
 
@@ -329,6 +372,16 @@ footer a{text-decoration:underline}
       <p class="small">The example premium is fixed for this demo. The 55% annual-volatility ATM assumption is our own pricing design choice. Gas is paid separately. Buying and exercising can each require a token approval.</p>
       <p class="small"><strong>Testnet only. Not available to U.S. persons.</strong></p>
       <label class="small"><input id="eligible" type="checkbox"> I confirm I am not a U.S. person.</label>
+      <div class="guarantees">
+        <p class="label">What this ticket guarantees</p>
+        <dl class="checks">
+          <dt>Issuer multiplier</dt><dd id="g-mult">Reading the token…</dd>
+          <dt>Raw token units</dt><dd>Series are denominated in raw token units, so a split or dividend adjustment cannot break settlement.</dd>
+          <dt>Collateral first</dt><dd>Each sold lot's delivery asset is reserved in the vault before purchase.</dd>
+          <dt>Exercise</dt><dd>Reads no price feed; it exchanges fixed token quantities at the fixed strike.</dd>
+          <dt>Maximum loss</dt><dd>The premium per lot. Gas is paid separately.</dd>
+        </dl>
+      </div>
       <div class="actions">
         <button id="connect">Connect wallet</button>
         <button id="switch" class="quiet" hidden>Switch to Base Sepolia</button>
@@ -345,6 +398,12 @@ footer a{text-decoration:underline}
       </div>
     </aside>
   </div>
+  <dl id="stats-band" class="stripe" hidden aria-label="Live totals across both series">
+    <div><dt>Series live</dt><dd><b id="stat-series">—</b></dd></div>
+    <div><dt>Lots funded</dt><dd><b id="stat-lots">—</b></dd></div>
+    <div><dt>Exercises settled</dt><dd><b id="stat-exercises">—</b></dd></div>
+    <div><dt>Reserved · both vaults</dt><dd><b id="stat-reserved">—</b><span class="hint">Obligations summed from Proof of reserves</span></dd></div>
+  </dl>
 </section>
 
 <section id="positions" hidden>
@@ -426,7 +485,7 @@ footer a{text-decoration:underline}
   </section>
 
   <section id="comparison">
-    <h2>Four ways to take a view</h2>
+    <h2>Five ways to take a view</h2>
     <div id="comparison-table"></div>
   </section>
 
@@ -626,6 +685,82 @@ const menu = app
 $('nav').append(...menu.map(([text, href]) => link(text, href)));
 $('other').textContent = other[0]; $('other').href = other[1];
 
+// New York session clock. Display only: a static copy of the published NYSE
+// calendar for 2026-2027 (regular hours, holidays, early closes) is evaluated in
+// the browser. It changes no price, quote, position or contract term.
+const clock = (() => {
+  const TZ = 'America/New_York';
+  const HOLIDAYS = new Set([
+    '2026-01-01', '2026-01-19', '2026-02-16', '2026-04-03', '2026-05-25', '2026-06-19', '2026-07-03', '2026-09-07', '2026-11-26', '2026-12-25',
+    '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24'
+  ]);
+  // 1:00 p.m. ET early closes: the day after Thanksgiving, and Christmas Eve 2026.
+  const EARLY = { '2026-11-27': 780, '2026-12-24': 780, '2027-11-26': 780 };
+  const PRE = 240, OPEN = 570, LATE = 1200; // 04:00, 09:30, 20:00 ET in minutes
+  const fmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', weekday: 'short' });
+  const pad = n => String(n).padStart(2, '0');
+  function parts(ms){
+    const p = {};
+    for (const part of fmt.formatToParts(ms)) if (part.type !== 'literal') p[part.type] = part.value;
+    return { y: +p.year, mo: +p.month, d: +p.day, h: +p.hour % 24, mi: +p.minute, s: +p.second, wd: p.weekday };
+  }
+  const isoKey = dt => `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
+  const offset = ms => { const p = parts(ms); return Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s) - ms; };
+  function wall(y, mo, d, mins){
+    const guess = Date.UTC(y, mo - 1, d, Math.floor(mins / 60), mins % 60);
+    const first = guess - offset(guess);
+    const again = guess - offset(first);
+    return again !== first ? again : first;
+  }
+  const trading = dt => { const w = dt.getUTCDay(); return w > 0 && w < 6 && !HOLIDAYS.has(isoKey(dt)); };
+  const closeAt = k => EARLY[k] ?? 960;
+  function state(ms){
+    const p = parts(ms), k = `${p.y}-${pad(p.mo)}-${pad(p.d)}`, mins = p.h * 60 + p.mi;
+    const dt = new Date(Date.UTC(p.y, p.mo - 1, p.d)), w = dt.getUTCDay();
+    if (w === 0 || w === 6) return { name: 'Weekend', detail: 'NYSE closed · reopens Monday', tone: 'closed' };
+    if (HOLIDAYS.has(k)) return { name: 'Holiday', detail: 'NYSE holiday · closed', tone: 'closed' };
+    const close = closeAt(k), early = Boolean(EARLY[k]);
+    if (mins < PRE) return { name: 'Overnight', detail: 'No NYSE session until 04:00 ET', tone: 'mid' };
+    if (mins < OPEN) return { name: 'Pre-market', detail: 'NYSE pre-market · until 09:30 ET', tone: 'mid' };
+    if (mins < close) return { name: 'Regular', detail: `NYSE regular session · closes ${early ? '13:00' : '16:00'} ET${early ? ' (early close)' : ''}`, tone: 'open' };
+    if (mins < LATE) return { name: 'Post-market', detail: 'NYSE post-market · until 20:00 ET', tone: 'mid' };
+    return { name: 'Overnight', detail: 'No NYSE session until 04:00 ET', tone: 'mid' };
+  }
+  function bell(ms){
+    const p = parts(ms);
+    let dt = new Date(Date.UTC(p.y, p.mo - 1, p.d));
+    for (let i = 0; i < 10; i++){
+      if (trading(dt)){
+        const k = isoKey(dt), y = dt.getUTCFullYear(), mo = dt.getUTCMonth() + 1, d = dt.getUTCDate();
+        const openAt = wall(y, mo, d, OPEN), closeMs = wall(y, mo, d, closeAt(k));
+        if (ms < openAt) return { at: openAt, verb: 'Opens', early: Boolean(EARLY[k]) };
+        if (ms < closeMs) return { at: closeMs, verb: 'Closes', early: Boolean(EARLY[k]) };
+      }
+      dt = new Date(dt.getTime() + 86400000);
+    }
+    return null;
+  }
+  function span(ms){
+    const s = Math.max(0, Math.round(ms / 1000));
+    const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+    if (d) return `${d}d ${h}h`;
+    if (h) return `${h}h ${pad(m)}m`;
+    return `${m}m ${pad(s % 60)}s`;
+  }
+  function paint(){
+    const now = Date.now(), p = parts(now), st = state(now), b = bell(now);
+    $('session-dot').className = `dot ${st.tone}`;
+    set('session-state', st.name);
+    set('session-detail', st.detail);
+    set('session-time', `${p.wd} ${p.d} ${new Date(Date.UTC(p.y, p.mo - 1, p.d)).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })} · ${pad(p.h)}:${pad(p.mi)} ET`);
+    if (!b) { set('session-bell', ''); return; }
+    const target = parts(b.at), sameDay = target.y === p.y && target.mo === p.mo && target.d === p.d;
+    set('session-bell', `${b.verb} in ${span(b.at - now)}${b.early ? ' · early close 13:00 ET' : ''}${sameDay ? '' : ` · ${target.wd} ${pad(target.h)}:${pad(target.mi)} ET`}`);
+  }
+  return { paint };
+})();
+clock.paint();
+
 // Markets table
 const marketRows = grid('market-table', 'Mock options markets',
   ['Side', 'Lot (raw units)', 'Strike per lot', 'Expiry (UTC)', 'Best ask per lot', 'Fillable lots', 'Locked collateral', 'Reference mark', 'Maker', 'Vault', 'Action'],
@@ -672,7 +807,26 @@ function render(){
     }
   }
   if (app) renderTicket(fresh ? snapshot : null, now);
-  else if (!fresh && attempted){ set('reserve-status', 'Reserve data unavailable.'); $('reserve-table').replaceChildren(); }
+  else {
+    paintStats(fresh ? snapshot : null, now);
+    if (!fresh && attempted){ set('reserve-status', 'Reserve data unavailable.'); $('reserve-table').replaceChildren(); }
+  }
+}
+
+// Live summary strip: the same figures Proof of reserves and Exercise history already show.
+// Any failed or stale read hides the band rather than showing an old number.
+function paintStats(snap, now){
+  const band = $('stats-band');
+  if (!snap || historyCount === null || historyFailure){ band.hidden = true; return; }
+  const live = snap.filter(s => now < EXPIRY).length;
+  const funded = snap.reduce((total, s) => total + s.unsold + s.sold, 0n);
+  let tokenOwes = 0n, quoteOwes = 0n;
+  for (const s of snap) for (const [label, , owes] of s.reserves) label === STOCK ? tokenOwes += owes : quoteOwes += owes;
+  set('stat-series', String(live));
+  set('stat-lots', `${integer(funded)} across both series`);
+  set('stat-exercises', integer(BigInt(historyCount)));
+  set('stat-reserved', `${units(tokenOwes, 8)} whole tokens · ${money(quoteOwes)}`);
+  band.hidden = false;
 }
 
 // Contract reads
@@ -727,7 +881,11 @@ async function setBasis(blockNumber){
     const mult = await client.readContract({ address: A.stock, abi: viem.parseAbi(['function uiMultiplier() view returns (uint256)']), functionName: 'uiMultiplier', blockNumber });
     const whole = Number(mult) / 1e18;
     set('basis-note', `Issuer display multiplier ${whole.toFixed(2)}: one lot is ${whole.toFixed(2)} share-equivalent today. Raw token terms do not change if the multiplier changes.`);
-  } catch { set('basis-note', 'Issuer display multiplier unavailable; raw token terms stand.'); }
+    if (app) set('g-mult', `${whole.toFixed(2)} — read live from the token; one lot is ${whole.toFixed(2)} share-equivalent today.`);
+  } catch {
+    set('basis-note', 'Issuer display multiplier unavailable; raw token terms stand.');
+    if (app) set('g-mult', 'Unavailable right now; raw token terms stand.');
+  }
 }
 
 async function drawReserves(series, block){
@@ -762,7 +920,7 @@ async function drawReserves(series, block){
 }
 
 // Exercise history (Blockscout indexed logs)
-let historyBusy = false, historyLoaded = false;
+let historyBusy = false, historyLoaded = false, historyCount = null, historyFailure = false;
 async function loadHistory(){
   if (!client || historyBusy) return;
   historyBusy = true; $('refresh-history').disabled = true;
@@ -795,6 +953,7 @@ async function loadHistory(){
     }));
     const logs = pages.flat();
     logs.sort((a, b) => a.blockNumber === b.blockNumber ? b.logIndex - a.logIndex : a.blockNumber > b.blockNumber ? -1 : 1);
+    historyCount = logs.length; historyFailure = false;
     set('history-status', logs.length ? 'Confirmed exercises' : 'No exercises recorded yet.');
     set('history-scope', `Confirmed exercise events only, from each vault’s deployment through block ${integer(block)}. Rejected signatures, simulations and reverted transactions are excluded.`);
     if (logs.length) grid('history-table', 'Confirmed exercises', ['Series', 'Lots', 'Holder pays', 'Holder receives', 'Block', 'Transaction'],
@@ -802,8 +961,8 @@ async function loadHistory(){
         const s = book.find(item => eq(item.address, log.address));
         return [s.name, integer(log.args.lots), ...settlement(s, log.args.lots), integer(log.blockNumber), link('View transaction', txLink(log.transactionHash), true)];
       }));
-  } catch (error){ console.warn(error); set('history-status', 'Exercise history unavailable.'); }
-  finally { historyBusy = false; historyLoaded = true; $('refresh-history').disabled = false; }
+  } catch (error){ console.warn(error); set('history-status', 'Exercise history unavailable.'); historyCount = null; historyFailure = true; }
+  finally { historyBusy = false; historyLoaded = true; $('refresh-history').disabled = false; render(); }
 }
 
 // Main-site static tables and calculator
@@ -813,11 +972,12 @@ if (!app){
     const address = addressLink(a, a); address.className = 'mono small';
     return [label, address, link('Sourcify', `https://sourcify.dev/#/lookup/84532/${a}`, true)];
   }));
-  grid('comparison-table', 'Four ways to take a view', ['Product', 'Exposure', 'Margin and carry', 'Delivery and timing'], [
-    ['Stock perp', 'Leveraged price exposure', 'Mark-based liquidation; funding may apply', 'Usually no stock-token delivery; hours and depth vary by venue'],
-    ['Leveraged stock loop', 'Token holding financed with borrowing', 'Borrow interest and collateral-ratio liquidation', 'You hold tokens and owe debt; exits depend on lending and swap liquidity'],
-    ['Listed long stock option', 'Listed exercise right under exchange terms', 'Fully paid standalone longs generally have no mark-based buyer liquidation', 'Settlement and broker deadlines follow the listed contract and broker rules'],
-    ['Afterclose', 'Prepaid right to exchange fixed amounts of mock tokens', 'No buyer margin, funding payments or price-based liquidation', 'Physical token delivery before expiry; requires exercise inputs, transferable tokens and a working chain']
+  grid('comparison-table', 'Five ways to take a view', ['Attribute', 'Stock perp', 'Leveraged stock loop', 'Listed long stock option', 'Afterclose', 'Overnight limit orders'], [
+    ['Exposure', 'Leveraged price exposure', 'Token holding financed with borrowing', 'Listed exercise right under exchange terms', 'Prepaid right to exchange fixed amounts of mock tokens', 'Full spot exposure; the token is in hand only if the order fills'],
+    ['Margin and carry', 'Mark-based liquidation; funding may apply', 'Borrow interest and collateral-ratio liquidation', 'Fully paid standalone longs generally have no mark-based buyer liquidation', 'No buyer margin, funding payments or price-based liquidation', 'No borrowing and no carry'],
+    ['Delivery and timing', 'Usually no stock-token delivery; hours and depth vary by venue', 'You hold tokens and owe debt; exits depend on lending and swap liquidity', 'Settlement and broker deadlines follow the listed contract and broker rules', 'Physical token delivery before expiry; requires exercise inputs, transferable tokens and a working chain', 'Fills only if the pool reaches your price; the order dies at the opening bell'],
+    ['Maximum loss', 'Set by the venue mark and its margin rules, not by a premium', 'The borrowed leg can be liquidated at the collateral ratio', 'The premium, for a fully paid standalone long', 'The premium per lot; gas is separate', 'The full spot amount at risk while the order waits'],
+    ['Fill and cost', 'No premium or strike; funding may apply', 'Borrow interest; no premium or strike', 'Listed premium and strike; fills follow the exchange book', 'Fixed 1.99 Mock USDC premium and 100.00 strike; settles in mock tokens', 'Settles in the token; no premium and no strike']
   ], 'comparison');
   grid('divergence-table', 'Implementation comparison', ['Feature', 'Roster Finance, as documented', 'Afterclose'], [
     ['Chain and receipt', 'Solana; Token-2022 position mint per series', 'Base Sepolia; shared ERC-1155 with one ID per series'],
@@ -1506,6 +1666,7 @@ try {
   if (!app) set('history-status', 'Exercise history unavailable.');
 }
 setInterval(render, 1000);
+setInterval(() => clock.paint(), 1000);
 if (location.hash && document.getElementById(location.hash.slice(1))) document.getElementById(location.hash.slice(1)).scrollIntoView();
 </script>
 </body>
