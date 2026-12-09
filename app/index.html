@@ -1079,8 +1079,8 @@ const chart = (() => {
   const utcTime = ms => new Date(ms).toISOString().slice(11, 16);
   const fmt = v => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const signed = v => (v < 0 ? '\u2212' : '+') + fmt(Math.abs(v));
-  const pct = v => (v < 0 ? '\u2212' : '+') + Math.abs(v).toFixed(2) + '%';
-  const rangeLabel = () => ({ '1D': 'today', '1W': '1W', '1M': '1M', '3M': '3M' })[state.range];
+  const pct = v => Math.abs(v) < 0.005 ? '0.00%' : (v > 0 ? '+' : '\u2212') + Math.abs(v).toFixed(2) + '%';
+  const rangeLabel = () => ({ '1D': 'since open', '1W': '1W', '1M': '1M', '3M': '3M' })[state.range];
 
   async function getJson(url, ms = 9000) {
     const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), ms);
@@ -1208,7 +1208,22 @@ const chart = (() => {
       out.push(`<text x="${W - padR + 6}" y="${(yy + 3.4).toFixed(1)}" fill="${AXIS}" font-size="${fs}">${v.toFixed(2)}</text>`);
     }
 
-    const ids = [...new Set([0, Math.round((data.length - 1) / 3), Math.round(2 * (data.length - 1) / 3), data.length - 1])];
+    let ids;
+    if (state.range === '1D') {
+      // Hourly marks on intraday bars so the axis reads 09:30 / 10:30 / 11:30, not
+      // whichever index three equal slices happened to land on.
+      const t0 = data[0].t, t1 = data[data.length - 1].t;
+      const marks = [0];
+      for (let h = Math.ceil((t0 + 60000) / 3600e3) * 3600e3; h < t1; h += 3600e3) {
+        let best = 0;
+        for (let i = 1; i < data.length; i++) if (Math.abs(data[i].t - h) < Math.abs(data[best].t - h)) best = i;
+        if (best > 0 && best < data.length - 1 && !marks.includes(best)) marks.push(best);
+      }
+      marks.push(data.length - 1);
+      ids = marks.length > 6 ? marks.filter((_, k) => k % 2 === 0 || k === marks.length - 1) : marks;
+    } else {
+      ids = [...new Set([0, Math.round((data.length - 1) / 3), Math.round(2 * (data.length - 1) / 3), data.length - 1])];
+    }
     ids.forEach((i, k) => {
       const label = state.range === '1D' ? timeLabel(data[i].t) : dayLabel(data[i].t);
       const anchor = k === 0 ? 'start' : k === ids.length - 1 ? 'end' : 'middle';
