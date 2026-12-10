@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f6f4ef">
+<meta name="theme-color" content="#0a0a0b">
 <title>Afterclose | Base Sepolia demo</title>
 <meta name="description" content="Afterclose: fully collateralised, physically settled call and put options on a mock tokenised stock. Base Sepolia testnet demo, no real value.">
 <style>
@@ -450,6 +450,133 @@ html.v3js #v3-hero.in #wknd .wk-row:nth-child(6){transition-delay:.68s}
   html.v3js #wknd .wk-cols-head,html.v3js #wknd .wk-row{opacity:1;transform:none;transition:none}
 }
 </style>
+<style>
+/* ===== polish-v4 (dark re-skin; terms, wiring, numbers and scripts unchanged) ===== */
+@font-face{font-family:"Inter";src:url("fonts/inter-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("fonts/inter-latin-500-normal.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("fonts/inter-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("fonts/inter-latin-700-normal.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("fonts/inter-latin-800-normal.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+:root{
+  color-scheme:dark;
+  --paper:#0a0a0b;--surface:#141417;--surface-2:#191a1e;
+  --ink:#f2f0ea;--muted:#a6a29a;
+  --line:#232329;--line-strong:#3a3a41;
+  --accent:#e85a24;--accent-bright:#ff7a45;--accent-soft:rgba(232,90,36,.15);
+  --up:#4cc38a;--down:#ff7a5c;
+  --night:#100f0c;--night-line:#2b2921;--paper-dim:#d3cfc3;
+  --band:#0e0e12;--band-warm:#12100b;
+  --display:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+body{background:var(--paper)}
+::selection{background:rgba(232,90,36,.4);color:#fff}
+a{color:var(--accent-bright)}
+header{background:rgba(10,10,11,.92);backdrop-filter:blur(10px)}
+.brand{font-weight:700;letter-spacing:-.03em}
+h1,h2,h3{font-weight:650;letter-spacing:-.028em}
+h1{letter-spacing:-.035em}
+tbody th{font-family:var(--sans);font-weight:600;letter-spacing:-.01em}
+summary{font-family:var(--sans);font-weight:600;letter-spacing:-.01em}
+#desknote blockquote{font-family:var(--sans);font-weight:600;letter-spacing:-.022em}
+.calc dd#payoff{font-family:var(--sans);font-weight:650}
+.steps button b{font-family:var(--sans);font-weight:620;letter-spacing:-.015em}
+.scene .big{font-family:var(--sans);font-weight:650;letter-spacing:-.025em}
+.wk-out .wk-big,.wk-handoff{font-family:var(--sans)}
+.wk-handoff{font-weight:600;letter-spacing:-.015em}
+.stats dt{font-family:var(--sans);font-weight:650}
+.chart-state strong{font-family:var(--sans);font-weight:600}
+.paycard h3{font-weight:620}
+/* header: one CTA only — the duplicate nav text link (built by the app script) is removed */
+#nav a[href*="app/"]{display:none}
+.bar-link{font:600 .67rem/1.7 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.bar-link:hover{color:var(--accent-bright);text-decoration:none}
+/* CTA in the dark system: the highlighted button is off-white, Roster-style */
+.cta{background:var(--ink);color:#0a0a0b;border-color:var(--ink)}
+.cta:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.cta.ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.cta.ghost:hover{background:transparent;color:var(--accent-bright);border-color:var(--accent)}
+button{background:var(--accent);border-color:var(--accent);color:#fff}
+button:hover{background:#c94a1c;border-color:#c94a1c}
+button.quiet,.quiet{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+button.quiet:hover,.quiet:hover{background:transparent;color:var(--accent-bright);border-color:var(--accent)}
+button:disabled{background:transparent;border-color:var(--line);color:#6d6a63}
+/* section banding: chapters read as distinct bands */
+.v4-band{background:var(--band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax 0 -100vmax)}
+#next{background:var(--band-warm);box-shadow:0 0 0 100vmax var(--band-warm);clip-path:inset(0 -100vmax 0 -100vmax);border-top:1px solid rgba(232,90,36,.35)}
+#site > section{border-top-color:var(--line)}
+/* statement: two-column composition, payoff cards fill the right side */
+#different{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:clamp(2rem,5vw,4.5rem);align-items:start}
+#different > *{grid-column:1}
+#different > .paycards{grid-column:2;grid-row:1/5;grid-template-columns:1fr;margin-top:.4rem;align-content:start;gap:1.1rem}
+#different > .corner{grid-column:1/-1}
+.statement{font-weight:680;letter-spacing:-.035em}
+.statement .dim{color:#9d998f}
+.paycard{background:var(--surface);border-color:var(--line);border-radius:12px;box-shadow:0 24px 48px -36px rgba(0,0,0,.85)}
+.paycard .go{color:var(--accent-bright)}
+/* quadrant in the dark system */
+.quad{background:var(--surface);border-color:var(--line);border-radius:12px;overflow:hidden}
+.quad .cell{border-color:var(--line)}
+.quad .cell.hero-cell{background:rgba(232,90,36,.13);box-shadow:inset 0 0 0 1px rgba(232,90,36,.45)}
+.qpt{background:#1d1d21;border-color:var(--line-strong);color:var(--ink)}
+.qpt.hero{background:var(--accent);border-color:var(--accent);color:#fff}
+.legend li.hero .qn{background:var(--accent);border-color:var(--accent);color:#fff}
+/* explorer: chips legible on the dark panel, active = accent */
+.xpanel{background:var(--surface);border-color:var(--line);border-radius:12px;box-shadow:0 30px 60px -42px rgba(0,0,0,.9)}
+.chip{background:#1b1b1f;color:var(--ink);border-color:var(--line-strong)}
+.chip:hover{border-color:var(--accent);color:var(--accent-bright)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+#x-svg .mark{stroke:var(--ink)}
+#x-svg .marker{stroke:var(--surface)}
+.x-lots input{background:#0d0d0f;border-color:var(--line-strong);color:var(--ink)}
+/* flow panel: step cards legible, stage deeper */
+.steps button{color:var(--ink);border-color:var(--line);border-left-color:var(--line-strong)}
+.steps button span{color:var(--muted)}
+.steps button.on{background:var(--surface);border-color:var(--line-strong);border-left-color:var(--accent)}
+.stage{background:#0d0c0a;border:1px solid var(--night-line);border-radius:12px;box-shadow:0 30px 60px -42px rgba(0,0,0,.9)}
+/* comparison: the Afterclose column is highlighted end to end */
+#comparison-table th:nth-child(5),#comparison-table td:nth-child(5),
+#comparison-table th.ac-col,#comparison-table td.ac-col{background:rgba(232,90,36,.10)}
+#comparison-table thead th:nth-child(5),#comparison-table thead th.ac-col{color:var(--ink);box-shadow:inset 0 2px 0 var(--accent)}
+#comparison-table tbody th{color:var(--ink)}
+/* cards, inputs, notices in the dark system */
+.card{background:var(--surface);border-color:var(--line);border-radius:12px}
+.ticket{box-shadow:0 24px 48px -32px rgba(0,0,0,.85)}
+input:not([type=range]):not([type=checkbox]),select{background:#0d0d0f;border-color:var(--line-strong);color:var(--ink)}
+.notice,.guarantees{background:#0d0d0f;border-color:var(--line)}
+.marquee{background:#0e0e11;border-bottom-color:var(--line)}
+.session{background:var(--surface)}
+#market-chart{border-color:var(--night-line);border-radius:12px}
+/* what's next */
+.next-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.1rem,3vw,1.8rem);margin-top:2rem}
+.next-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.4rem 1.5rem 1.5rem}
+.next-card .cap{font:600 .63rem/1.5 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--accent-bright);margin:0 0 .5rem}
+.next-card h3{font-size:1.3rem;margin:0 0 .45rem}
+.next-card p{font-size:.95rem;line-height:1.6;color:var(--muted);margin:0}
+.next-card p b{color:var(--ink);font-weight:600}
+/* full footer */
+footer{border-top:1px solid var(--line-strong);padding:3rem 0 2.4rem;font-family:var(--sans);text-transform:none;letter-spacing:0;color:var(--muted)}
+.foot-grid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:clamp(1.6rem,4vw,3rem);align-items:start}
+.foot-brand p{font-size:.92rem;line-height:1.6;max-width:34ch;margin:.7rem 0 0}
+.foot-h{font:600 .66rem/1.5 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:0 0 .85rem}
+.foot-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.foot-grid ul a{color:var(--muted);font-size:.92rem;line-height:1.45}
+.foot-grid ul a:hover{color:var(--accent-bright);text-decoration:none}
+.foot-legal{border-top:1px solid var(--line);margin:2.4rem 0 0;padding-top:1.15rem;font:500 .7rem/1.7 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:900px){
+  #different{grid-template-columns:1fr}
+  #different > *{grid-column:1}
+  #different > .paycards{grid-column:1;grid-row:auto;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:2.2rem}
+  #different > .corner{grid-column:1}
+  .next-grid{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){
+  #different > .paycards{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr}
+}
+</style>
+
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -457,6 +584,8 @@ html.v3js #v3-hero.in #wknd .wk-row:nth-child(6){transition-delay:.68s}
   <a class="brand" id="brand" href="./">Afterclose</a>
   <span class="badge">Base Sepolia testnet · No real value</span>
   <nav id="nav" aria-label="Primary navigation"></nav>
+  <a class="bar-link" href="./docs/">Docs</a>
+  <a class="bar-link" href="./whitepaper/">Whitepaper</a>
   <a class="cta" href="/afterclose-demo/app/">Open trading app</a>
 </div></header>
 <div class="session" id="session" role="group" aria-label="New York market clock">
@@ -623,7 +752,7 @@ html.v3js #v3-hero.in #wknd .wk-row:nth-child(6){transition-delay:.68s}
   </section>
 </div>
 
-<section id="markets">
+<section id="markets" class="v4-band">
   <p class="eyebrow">Mock NVDAc · Base Sepolia · No value</p>
   <h1 id="market-heading">Markets</h1>
   <p id="market-intro" class="standfirst">Prepaid call and put options on one mock stock token. The v2 ladder lists strikes 90, 100 and 110 on each side. Each sold lot has its delivery asset reserved before purchase. Exercise before expiry to exchange tokens at the fixed strike.</p>
@@ -890,9 +1019,39 @@ html.v3js #v3-hero.in #wknd .wk-row:nth-child(6){transition-delay:.68s}
     </div>
   </section>
 
-  <section id="comparison">
+  <section id="comparison" class="v4-band">
     <h2>Five ways to take a view</h2>
     <div id="comparison-table"></div>
+  </section>
+
+
+  <section id="next" aria-labelledby="next-title">
+    <p class="eyebrow">What&rsquo;s next</p>
+    <h2 id="next-title">The demo is the floor, not the ceiling.</h2>
+    <p class="standfirst">Everything in this section is a roadmap: planned work, labelled as such. None of it is live, and none of it is a promise of returns, liquidity or a launch date.</p>
+    <div class="next-grid">
+      <article class="next-card">
+        <p class="cap">Roadmap &middot; Markets</p>
+        <h3>More underlyings, strikes and tenors</h3>
+        <p>Today the ladder is one mock token, strikes 90, 100 and 110, one expiry. <b>Planned:</b> more tokenised stocks, a wider strike ladder and longer tenors, so a position can be sized to a view instead of fitted to a fixture.</p>
+      </article>
+      <article class="next-card">
+        <p class="cap">Roadmap &middot; Liquidity</p>
+        <h3>From one demo desk to an open maker seat</h3>
+        <p>Today a single configured maker funds every series and posts both asks. <b>Planned:</b> independent writers funding and pricing their own series, so liquidity no longer depends on one desk &mdash; the support we asked for first in our application.</p>
+      </article>
+      <article class="next-card">
+        <p class="cap">Roadmap &middot; Mainnet</p>
+        <h3>A careful path to a mainnet pilot</h3>
+        <p>The full lifecycle &mdash; fund, quote, buy, exercise &mdash; already runs against the real NVDAc B20 token on a Base mainnet fork. <b>Planned:</b> an independent audit before any real value, then a small pilot on real tokenised stocks with the same checkable reserves panel. U.S. persons stay excluded.</p>
+      </article>
+      <article class="next-card">
+        <p class="cap">Roadmap &middot; Sustainability</p>
+        <h3>Funded by premiums, readable on-chain</h3>
+        <p>There is no token and no emissions schedule. Makers fund the collateral for the series they sell and are credited the premium; <b>10 bps of each premium is the protocol credit</b>. Reserves stay readable vault by vault, so the model can be checked rather than trusted.</p>
+      </article>
+    </div>
+    <p class="small" style="margin-top:1.6rem">The design is written down in full in the <a href="./whitepaper/">Afterclose whitepaper</a>, and the honest list of what is deliberately not live yet is under <a href="#not-live">What is not live yet</a>.</p>
   </section>
 
   <section id="reserves" class="split">
@@ -976,7 +1135,43 @@ html.v3js #v3-hero.in #wknd .wk-row:nth-child(6){transition-delay:.68s}
   </section>
 </div>
 </main>
-<footer>Afterclose · Base Sepolia testnet · <a id="other" href="./">Open trading app</a></footer>
+<footer>
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="./">Afterclose</a>
+      <p>Fully collateralised, physically settled options on a tokenised stock. The upside stays open; the loss stops at the premium.</p>
+    </div>
+    <nav aria-label="Product">
+      <p class="foot-h">Product</p>
+      <ul>
+        <li><a id="other" href="/afterclose-demo/app/">Trading app</a></li>
+        <li><a href="#explorer">Payoff explorer</a></li>
+        <li><a href="#reserves">Reserves</a></li>
+        <li><a href="#next">What&rsquo;s next</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Docs">
+      <p class="foot-h">Docs</p>
+      <ul>
+        <li><a href="./docs/">Docs home</a></li>
+        <li><a href="./docs/#how-it-works">How it works</a></li>
+        <li><a href="./docs/risks/">Risks</a></li>
+        <li><a href="./docs/contracts/">Contracts &amp; verification</a></li>
+        <li><a href="./whitepaper/">Whitepaper</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Proof">
+      <p class="foot-h">Proof</p>
+      <ul>
+        <li><a href="https://github.com/arrijalu/afterclose-demo" target="_blank" rel="noopener noreferrer">GitHub repo</a></li>
+        <li><a href="https://sepolia.basescan.org/address/0xb5edd87cae2f248397e91D1d4a2715B76146d92a" target="_blank" rel="noopener noreferrer">v2 contracts &middot; Basescan</a></li>
+        <li><a href="https://sourcify.dev/#/lookup/84532/0xb5edd87cae2f248397e91D1d4a2715B76146d92a" target="_blank" rel="noopener noreferrer">v2 contracts &middot; Sourcify</a></li>
+        <li><a href="https://base-sepolia.blockscout.com/address/0xb5edd87cae2f248397e91D1d4a2715B76146d92a" target="_blank" rel="noopener noreferrer">v2 contracts &middot; Blockscout</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="foot-legal">Base Sepolia testnet demo &middot; Mock assets &middot; No real value &middot; Not offered to U.S. persons &middot; Contracts unaudited &mdash; source verification is not an audit</p>
+</footer>
 
 <script type="module">
 // Shared entry for both surfaces. Serve this file as index.html at the site root (main site)
@@ -2297,5 +2492,22 @@ if (location.hash && document.getElementById(location.hash.slice(1))) document.g
   }
 })();
 </script>
+<script>
+/* polish-v4: tag the Afterclose column in the script-generated comparison
+   table (the highlight itself is pure CSS on :nth-child(5), so it never
+   depends on this script). */
+(function(){
+  function mark(){
+    document.querySelectorAll('#comparison-table tr').forEach(function(tr){
+      var c = tr.children && tr.children[4];
+      if (c && !c.classList.contains('ac-col')) c.classList.add('ac-col');
+    });
+  }
+  mark();
+  var host = document.getElementById('comparison-table');
+  if (host && window.MutationObserver) new MutationObserver(mark).observe(host, {childList:true, subtree:true});
+})();
+</script>
+
 </body>
 </html>

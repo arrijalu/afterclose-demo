@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a0b">
+<title>Docs · Afterclose</title>
+<meta name="description" content="Afterclose documentation: what it is, how a position moves from funding to settlement, and where the proof lives. Base Sepolia testnet demo.">
+<style>
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-500-normal.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-700-normal.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-800-normal.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+:root{color-scheme:dark;--paper:#0a0a0b;--surface:#141417;--ink:#f2f0ea;--muted:#a6a29a;--line:#232329;--line-strong:#3a3a41;--accent:#e85a24;--accent-bright:#ff7a45;--sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-bright);text-decoration:none;text-underline-offset:.22em}
+a:hover{text-decoration:underline}
+::selection{background:rgba(232,90,36,.4);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header{position:sticky;top:0;z-index:20;background:rgba(10,10,11,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-strong)}
+.bar,main,footer{width:min(100% - 2rem,74rem);margin:auto}
+.bar{min-height:3.9rem;padding:.7rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1.4rem}
+.brand{font-weight:700;font-size:1.55rem;line-height:1;letter-spacing:-.03em;color:var(--ink)}
+.brand:hover{text-decoration:none;color:var(--accent-bright)}
+.badge{font:600 .64rem/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-strong);border-radius:2px;padding:.22rem .42rem;white-space:nowrap}
+.bar nav{display:flex;flex-wrap:wrap;gap:.3rem 1.05rem;margin-left:auto;align-items:center}
+.bar nav a{font:600 .67rem/1.7 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.bar nav a:hover{color:var(--accent-bright);text-decoration:none}
+.cta{display:inline-block;background:var(--ink);color:#0a0a0b;font:600 .72rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:.74rem 1.05rem;border:1px solid var(--ink);border-radius:2px;white-space:nowrap}
+.cta:hover{background:var(--accent);border-color:var(--accent);color:#fff;text-decoration:none}
+main{padding:clamp(2.2rem,5vw,3.6rem) 0 4.5rem}
+article{max-width:46rem}
+.eyebrow{font:600 .67rem/1.6 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 .9rem}
+h1{font-size:clamp(2.4rem,5.6vw,3.9rem);font-weight:680;letter-spacing:-.035em;line-height:1.04;margin:0 0 .4em}
+h2{font-size:clamp(1.45rem,2.8vw,2rem);font-weight:650;letter-spacing:-.028em;line-height:1.12;margin:2.4em 0 .5em}
+h3{font-size:1.12rem;font-weight:620;letter-spacing:-.015em;margin:1.8em 0 .4em}
+p{margin:.55em 0 1em;max-width:70ch}
+.lede{font-size:clamp(1.05rem,1.6vw,1.22rem);line-height:1.55;color:var(--ink)}
+.muted{color:var(--muted)}
+.small{font-size:.86rem;line-height:1.55;color:var(--muted)}
+ul{margin:.4em 0 1.1em;padding-left:1.15rem;max-width:68ch}
+li{margin:0 0 .5em;line-height:1.6}
+li::marker{color:var(--accent)}
+.status{border:1px solid var(--line-strong);border-left:3px solid var(--accent);border-radius:6px;background:var(--surface);padding:1rem 1.15rem;margin:1.4rem 0 1.8rem}
+.status p{margin:0;font-size:.95rem}
+.steps{counter-reset:step;list-style:none;padding:0}
+.steps li{counter-increment:step;position:relative;padding-left:2.6rem;margin-bottom:1.05em}
+.steps li::before{content:counter(step);position:absolute;left:0;top:.05em;width:1.7rem;height:1.7rem;border:1px solid var(--line-strong);border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 .8rem/1 var(--sans);color:var(--ink)}
+.steps b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums;margin:1rem 0 1.6rem}
+th,td{padding:.62rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font:600 .64rem/1.35 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line-strong)}
+td{font-size:.92rem;line-height:1.5}
+td.addr{font-family:var(--mono);font-size:.74rem;overflow-wrap:anywhere;min-width:11rem}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem;margin:1.4rem 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.25rem 1.35rem}
+.card h3{margin:.1em 0 .35em}
+.card p{font-size:.94rem;color:var(--muted);margin:0}
+.updated{margin-top:3rem;padding-top:1.1rem;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+footer{border-top:1px solid var(--line-strong);padding:2.6rem 0 2.2rem;color:var(--muted)}
+.foot-grid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:clamp(1.6rem,4vw,3rem);align-items:start}
+.foot-brand p{font-size:.92rem;line-height:1.6;max-width:34ch;margin:.7rem 0 0}
+.foot-h{font:600 .66rem/1.5 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:0 0 .85rem}
+.foot-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;max-width:none}
+.foot-grid ul li{margin:0}
+.foot-grid ul a{color:var(--muted);font-size:.92rem}
+.foot-grid ul a:hover{color:var(--accent-bright);text-decoration:none}
+.foot-legal{border-top:1px solid var(--line);margin:2.2rem 0 0;padding-top:1.1rem;font:500 .7rem/1.7 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);max-width:none}
+@media(max-width:900px){.cards{grid-template-columns:1fr}.foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.bar,main,footer{width:calc(100% - 1.3rem)}.foot-grid{grid-template-columns:1fr}td.addr{min-width:0}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="../">Afterclose</a>
+  <span class="badge">Base Sepolia testnet &middot; No real value</span>
+  <nav aria-label="Docs navigation">
+    <a href="../docs/">Docs</a>
+    <a href="../docs/risks/">Risks</a>
+    <a href="../docs/contracts/">Contracts</a>
+    <a href="../whitepaper/">Whitepaper</a>
+    <a class="cta" href="/afterclose-demo/app/">Open trading app</a>
+  </nav>
+</div></header>
+<main>
+
+<article>
+<p class="eyebrow">Docs</p>
+<h1>Afterclose, in plain terms.</h1>
+<p class="lede">What Afterclose is, how a position moves from funding to settlement, and where the proof lives.</p>
+<div class="status"><p>Afterclose runs on Base Sepolia with mock assets and no real value. The contracts have not been audited. It is not available to U.S. persons.</p></div>
+
+<h2>Introduction</h2>
+<p>Afterclose sells prepaid, fully collateralised options on a tokenised stock, tradable while the market is closed. You pay a premium once. There is no borrowing, no funding payment and no price-based liquidation &mdash; the most a standalone buyer can lose is the premium.</p>
+
+<h2>Products</h2>
+<div class="cards">
+  <div class="card"><h3>Call</h3><p>A prepaid right to buy one whole mock token at the strike, exercisable any time before expiry. Profit if the price rises; you can only lose the premium.</p></div>
+  <div class="card"><h3>Put</h3><p>A prepaid right to sell one whole mock token at the strike &mdash; a funded exit at a price you choose, fixed before you buy. You can only lose the premium.</p></div>
+</div>
+
+<h2>Why it exists</h2>
+<p>Tokenised stocks trade 168 hours a week. The shares behind them trade about 32.5. In the hours between Friday&rsquo;s close and Monday&rsquo;s open the token book is thin, the share has no price, and a leveraged position can be liquidated on a move the market will never confirm. An Afterclose contract is paid in full up front, so there is nothing to liquidate: the worst case was fixed before you clicked.</p>
+
+<h2 id="how-it-works">How it works</h2>
+<ol class="steps">
+  <li><b>The maker funds the vault first.</b> Before a series can sell anything, its delivery asset is reserved in the series vault &mdash; the stock token for a call, the strike amount in Mock USDC for a put.</li>
+  <li><b>The maker posts an ask.</b> One premium per lot, fixed for the quote&rsquo;s lifetime. In the current deployment (v2) a quote can last up to 7 days.</li>
+  <li><b>The buyer pays exactly the premium.</b> No margin, no funding, nothing owed later. 10 bps of the premium is deducted as a protocol credit; the maker is credited the rest. Gas is separate and is never part of the option&rsquo;s cost.</li>
+  <li><b>The buyer holds a position token.</b> An ERC-1155 receipt, one series per token id, transferable between wallets like any other asset.</li>
+  <li><b>Exercise is a fixed swap at the strike.</b> Any time before expiry: a call holder pays the strike and receives the token; a put holder delivers the token and receives the strike. Exercise reads no price feed &mdash; the quantities were fixed when the series was created.</li>
+  <li><b>At expiry, unexercised rights end.</b> Lots that were never sold and reserves that were never claimed stay governed by the vault&rsquo;s terms; a position that was never exercised is worth nothing after the cutoff.</li>
+</ol>
+
+<h2>Read next</h2>
+<ul>
+  <li><a href="./risks/">Risks</a> &mdash; what can go wrong, stated plainly.</li>
+  <li><a href="./contracts/">Contracts &amp; verification</a> &mdash; every address, and how to check it.</li>
+  <li><a href="../whitepaper/">Whitepaper</a> &mdash; the mechanism, reserves model and roadmap in one document.</li>
+</ul>
+<p class="updated">Last updated December 10, 2026</p>
+</article>
+
+</main>
+<footer>
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="../">Afterclose</a>
+      <p>Fully collateralised, physically settled options on a tokenised stock. The upside stays open; the loss stops at the premium.</p>
+    </div>
+    <nav aria-label="Product">
+      <p class="foot-h">Product</p>
+      <ul>
+        <li><a href="/afterclose-demo/app/">Trading app</a></li>
+        <li><a href="../#explorer">Payoff explorer</a></li>
+        <li><a href="../#reserves">Reserves</a></li>
+        <li><a href="../#next">What&rsquo;s next</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Docs">
+      <p class="foot-h">Docs</p>
+      <ul>
+        <li><a href="../docs/">Docs home</a></li>
+        <li><a href="../docs/#how-it-works">How it works</a></li>
+        <li><a href="../docs/risks/">Risks</a></li>
+        <li><a href="../docs/contracts/">Contracts &amp; verification</a></li>
+        <li><a href="../whitepaper/">Whitepaper</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Proof">
+      <p class="foot-h">Proof</p>
+      <ul>
+        <li><a href="https://github.com/arrijalu/afterclose-demo" target="_blank" rel="noopener noreferrer">GitHub repo</a></li>
+        <li><a href="https://sepolia.basescan.org/address/0xb5edd87cae2f248397e91D1d4a2715B76146d92a" target="_blank" rel="noopener noreferrer">v2 contracts &middot; Basescan</a></li>
+        <li><a href="https://sourcify.dev/#/lookup/84532/0xb5edd87cae2f248397e91D1d4a2715B76146d92a" target="_blank" rel="noopener noreferrer">v2 contracts &middot; Sourcify</a></li>
+        <li><a href="https://base-sepolia.blockscout.com/address/0xb5edd87cae2f248397e91D1d4a2715B76146d92a" target="_blank" rel="noopener noreferrer">v2 contracts &middot; Blockscout</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="foot-legal">Base Sepolia testnet demo &middot; Mock assets &middot; No real value &middot; Not offered to U.S. persons &middot; Contracts unaudited &mdash; source verification is not an audit</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a0b">
+<title>Contracts & verification · Docs · Afterclose</title>
+<meta name="description" content="Every Afterclose contract address on Base Sepolia — v2 and v1 — with explorer and Sourcify verification links, and how to read the reserves.">
+<style>
+@font-face{font-family:"Inter";src:url("../../fonts/inter-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../../fonts/inter-latin-500-normal.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../../fonts/inter-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../../fonts/inter-latin-700-normal.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../../fonts/inter-latin-800-normal.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+:root{color-scheme:dark;--paper:#0a0a0b;--surface:#141417;--ink:#f2f0ea;--muted:#a6a29a;--line:#232329;--line-strong:#3a3a41;--accent:#e85a24;--accent-bright:#ff7a45;--sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-bright);text-decoration:none;text-underline-offset:.22em}
+a:hover{text-decoration:underline}
+::selection{background:rgba(232,90,36,.4);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header{position:sticky;top:0;z-index:20;background:rgba(10,10,11,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-strong)}
+.bar,main,footer{width:min(100% - 2rem,74rem);margin:auto}
+.bar{min-height:3.9rem;padding:.7rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1.4rem}
+.brand{font-weight:700;font-size:1.55rem;line-height:1;letter-spacing:-.03em;color:var(--ink)}
+.brand:hover{text-decoration:none;color:var(--accent-bright)}
+.badge{font:600 .64rem/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-strong);border-radius:2px;padding:.22rem .42rem;white-space:nowrap}
+.bar nav{display:flex;flex-wrap:wrap;gap:.3rem 1.05rem;margin-left:auto;align-items:center}
+.bar nav a{font:600 .67rem/1.7 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.bar nav a:hover{color:var(--accent-bright);text-decoration:none}
+.cta{display:inline-block;background:var(--ink);color:#0a0a0b;font:600 .72rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:.74rem 1.05rem;border:1px solid var(--ink);border-radius:2px;white-space:nowrap}
+.cta:hover{background:var(--accent);border-color:var(--accent);color:#fff;text-decoration:none}
+main{padding:clamp(2.2rem,5vw,3.6rem) 0 4.5rem}
+article{max-width:46rem}
+.eyebrow{font:600 .67rem/1.6 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 .9rem}
+h1{font-size:clamp(2.4rem,5.6vw,3.9rem);font-weight:680;letter-spacing:-.035em;line-height:1.04;margin:0 0 .4em}
+h2{font-size:clamp(1.45rem,2.8vw,2rem);font-weight:650;letter-spacing:-.028em;line-height:1.12;margin:2.4em 0 .5em}
+h3{font-size:1.12rem;font-weight:620;letter-spacing:-.015em;margin:1.8em 0 .4em}
+p{margin:.55em 0 1em;max-width:70ch}
+.lede{font-size:clamp(1.05rem,1.6vw,1.22rem);line-height:1.55;color:var(--ink)}
+.muted{color:var(--muted)}
+.small{font-size:.86rem;line-height:1.55;color:var(--muted)}
+ul{margin:.4em 0 1.1em;padding-left:1.15rem;max-width:68ch}
+li{margin:0 0 .5em;line-height:1.6}
+li::marker{color:var(--accent)}
+.status{border:1px solid var(--line-strong);border-left:3px solid var(--accent);border-radius:6px;background:var(--surface);padding:1rem 1.15rem;margin:1.4rem 0 1.8rem}
+.status p{margin:0;font-size:.95rem}
+.steps{counter-reset:step;list-style:none;padding:0}
+.steps li{counter-increment:step;position:relative;padding-left:2.6rem;margin-bottom:1.05em}
+.steps li::before{content:counter(step);position:absolute;left:0;top:.05em;width:1.7rem;height:1.7rem;border:1px solid var(--line-strong);border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 .8rem/1 var(--sans);color:var(--ink)}
+.steps b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums;margin:1rem 0 1.6rem}
+th,td{padding:.62rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font:600 .64rem/1.35 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line-strong)}
+td{font-size:.92rem;line-height:1.5}
+td.addr{font-family:var(--mono);font-size:.74rem;overflow-wrap:anywhere;min-width:11rem}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem;margin:1.4rem 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.25rem 1.35rem}
+.card h3{margin:.1em 0 .35em}
+.card p{font-size:.94rem;color:var(--muted);margin:0}
+.updated{margin-top:3rem;padding-top:1.1rem;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+footer{border-top:1px solid var(--line-strong);padding:2.6rem 0 2.2rem;color:var(--muted)}
+.foot-grid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:clamp(1.6rem,4vw,3rem);align-items:start}
+.foot-brand p{font-size:.92rem;line-height:1.6;max-width:34ch;margin:.7rem 0 0}
+.foot-h{font:600 .66rem/1.5 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:0 0 .85rem}
+.foot-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;max-width:none}
+.foot-grid ul li{margin:0}
+.foot-grid ul a{color:var(--muted);font-size:.92rem}
+.foot-grid ul a:hover{color:var(--accent-bright);text-decoration:none}
+.foot-legal{border-top:1px solid var(--line);margin:2.2rem 0 0;padding-top:1.1rem;font:500 .7rem/1.7 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);max-width:none}
+@media(max-width:900px){.cards{grid-template-columns:1fr}.foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.bar,main,footer{width:calc(100% - 1.3rem)}.foot-grid{grid-template-columns:1fr}td.addr{min-width:0}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="../../">Afterclose</a>
+  <span class="badge">Base Sepolia testnet &middot; No real value</span>
+  <nav aria-label="Docs navigation">
+    <a href="../../docs/">Docs</a>
+    <a href="../../docs/risks/">Risks</a>
+    <a href="../../docs/contracts/">Contracts</a>
+    <a href="../../whitepaper/">Whitepaper</a>
+    <a class="cta" href="/afterclose-demo/app/">Open trading app</a>
+  </nav>
+</div></header>
+<main>
+
+<article>
+<p class="eyebrow">Docs &middot; Contracts</p>
+<h1>Every contract, checkable.</h1>
+<p class="lede">The demo runs on Base Sepolia (chain 84532). Verification means the published source matches the deployed bytecode &mdash; it is not an audit.</p>
+
+<h2>Current deployment (v2)</h2>
+<p>Six series, strikes 90 / 100 / 110 on each side, all expiring 2026-12-13T02:00:00Z. All nine v2 contracts are verified on Sourcify with an exact match.</p>
+<table>
+<thead><tr><th>Contract</th><th>Address</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>SeriesFactory</td><td class="addr"><a href="https://base-sepolia.blockscout.com/address/0xb5edd87cae2f248397e91D1d4a2715B76146d92a" target="_blank" rel="noopener noreferrer">0xb5edd87cae2f248397e91D1d4a2715B76146d92a</a><br><a href="https://sourcify.dev/#/lookup/84532/0xb5edd87cae2f248397e91D1d4a2715B76146d92a" target="_blank" rel="noopener noreferrer">Sourcify</a></td><td>Creates each series and its vault; deploys the Positions contract.</td></tr>
+<tr><td>Positions (ERC-1155)</td><td class="addr"><a href="https://base-sepolia.blockscout.com/address/0xDC5CDC2B027244f1C048Ab2Bd51C058F1644BeEd" target="_blank" rel="noopener noreferrer">0xDC5CDC2B027244f1C048Ab2Bd51C058F1644BeEd</a><br><a href="https://sourcify.dev/#/lookup/84532/0xDC5CDC2B027244f1C048Ab2Bd51C058F1644BeEd" target="_blank" rel="noopener noreferrer">Sourcify</a></td><td>The transferable position tokens &mdash; one token id per series.</td></tr>
+<tr><td>ReferencePricer</td><td class="addr"><a href="https://base-sepolia.blockscout.com/address/0x16f67Af977D04E1Ae4c283FA6d4D8479E4032E1c" target="_blank" rel="noopener noreferrer">0x16f67Af977D04E1Ae4c283FA6d4D8479E4032E1c</a><br><a href="https://sourcify.dev/#/lookup/84532/0x16f67Af977D04E1Ae4c283FA6d4D8479E4032E1c" target="_blank" rel="noopener noreferrer">Sourcify</a></td><td>Read-only reference premium from the pricing formula, published for makers to check their asks against. It does not gate buys and changes no vault behaviour.</td></tr>
+<tr><td>CALL 90 vault</td><td class="addr"><a href="https://base-sepolia.blockscout.com/address/0xfcd892abC1427ad071B19B62e486aa6B7421496A" target="_blank" rel="noopener noreferrer">0xfcd892abC1427ad071B19B62e486aa6B7421496A</a><br><a href="https://sourcify.dev/#/lookup/84532/0xfcd892abC1427ad071B19B62e486aa6B7421496A" target="_blank" rel="noopener noreferrer">Sourcify</a></td><td>Premium 11.99 Mock USDC &middot; break-even 101.99</td></tr>
+<tr><td>PUT 90 vault</td><td class="addr"><a href="https://base-sepolia.blockscout.com/address/0xE801ea1875703140F3FF66d3f7F855E66acCf887" target="_blank" rel="noopener noreferrer">0xE801ea1875703140F3FF66d3f7F855E66acCf887</a><br><a href="https://sourcify.dev/#/lookup/84532/0xE801ea1875703140F3FF66d3f7F855E66acCf887" target="_blank" rel="noopener noreferrer">Sourcify</a></td><td>Premium 1.99 Mock USDC &middot; break-even 88.01</td></tr>
+<tr><td>CALL 100 vault</td><td class="addr"><a href="https://base-sepolia.blockscout.com/address/0xd50d2407bAae2D5dEd4F0255eAD9177132d35aB6" target="_blank" rel="noopener noreferrer">0xd50d2407bAae2D5dEd4F0255eAD9177132d35aB6</a><br><a href="https://sourcify.dev/#/lookup/84532/0xd50d2407bAae2D5dEd4F0255eAD9177132d35aB6" target="_blank" rel="noopener noreferrer">Sourcify</a></td><td>Premium 1.99 Mock USDC &middot; break-even 101.99</td></tr>
+<tr><td>PUT 100 vault</td><td class="addr"><a href="https://base-sepolia.blockscout.com/address/0x829C18189b21d1C490BF5518Bf665dcE54742C8d" target="_blank" rel="noopener noreferrer">0x829C18189b21d1C490BF5518Bf665dcE54742C8d</a><br><a href="https://sourcify.dev/#/lookup/84532/0x829C18189b21d1C490BF5518Bf665dcE54742C8d" target="_blank" rel="noopener noreferrer">Sourcify</a></td><td>Premium 1.99 Mock USDC &middot; break-even 98.01</td></tr>
+<tr><td>CALL 110 vault</td><td class="addr"><a href="https://base-sepolia.blockscout.com/address/0xE1DF470eED515aC7B7B2C6ffbC1DbDdec4D969Ad" target="_blank" rel="noopener noreferrer">0xE1DF470eED515aC7B7B2C6ffbC1DbDdec4D969Ad</a><br><a href="https://sourcify.dev/#/lookup/84532/0xE1DF470eED515aC7B7B2C6ffbC1DbDdec4D969Ad" target="_blank" rel="noopener noreferrer">Sourcify</a></td><td>Premium 1.99 Mock USDC &middot; break-even 111.99</td></tr>
+<tr><td>PUT 110 vault</td><td class="addr"><a href="https://base-sepolia.blockscout.com/address/0x621B46f45c88550330bE6bbF8C99Dd4eC4991537" target="_blank" rel="noopener noreferrer">0x621B46f45c88550330bE6bbF8C99Dd4eC4991537</a><br><a href="https://sourcify.dev/#/lookup/84532/0x621B46f45c88550330bE6bbF8C99Dd4eC4991537" target="_blank" rel="noopener noreferrer">Sourcify</a></td><td>Premium 11.99 Mock USDC &middot; break-even 98.01</td></tr>
+</tbody>
+</table>
+<p class="small">The only contract change from v1 is one constant: the maximum quote lifetime, 300 seconds in v1, is 7 days in v2. Vault, factory and positions logic are otherwise unchanged.</p>
+
+<h2>Day-1 deployment (v1)</h2>
+<p>Kept exactly as deployed and listed, not hidden: two series (CALL 100 and PUT 100), 5-minute quotes, post-lapse exercise proven on it. Verified on Basescan, Sourcify and Blockscout.</p>
+<table>
+<thead><tr><th>Contract</th><th>Address</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>SeriesFactory (v1)</td><td class="addr"><a href="https://base-sepolia.blockscout.com/address/0xC0c910Ec8177A4A5C8bdb792cd42f94921c37A68" target="_blank" rel="noopener noreferrer">0xC0c910Ec8177A4A5C8bdb792cd42f94921c37A68</a><br><a href="https://sourcify.dev/#/lookup/84532/0xC0c910Ec8177A4A5C8bdb792cd42f94921c37A68" target="_blank" rel="noopener noreferrer">Sourcify</a></td><td>The Day-1 factory.</td></tr>
+<tr><td>Positions (v1, ERC-1155)</td><td class="addr"><a href="https://base-sepolia.blockscout.com/address/0x9411589E5F9C8c4dBf1617B561C98eA9D85e6ee4" target="_blank" rel="noopener noreferrer">0x9411589E5F9C8c4dBf1617B561C98eA9D85e6ee4</a><br><a href="https://sourcify.dev/#/lookup/84532/0x9411589E5F9C8c4dBf1617B561C98eA9D85e6ee4" target="_blank" rel="noopener noreferrer">Sourcify</a></td><td>The Day-1 position tokens.</td></tr>
+<tr><td>Mock NVDAc</td><td class="addr"><a href="https://base-sepolia.blockscout.com/address/0x63480f9F4624F5C41E4845A95A8a0d6754Ed4507" target="_blank" rel="noopener noreferrer">0x63480f9F4624F5C41E4845A95A8a0d6754Ed4507</a><br><a href="https://sourcify.dev/#/lookup/84532/0x63480f9F4624F5C41E4845A95A8a0d6754Ed4507" target="_blank" rel="noopener noreferrer">Sourcify</a></td><td>The mock tokenised stock. No real value.</td></tr>
+<tr><td>Mock USDC</td><td class="addr"><a href="https://base-sepolia.blockscout.com/address/0x7f90599B2aE324Df21A2Ac531487C40B980d0f04" target="_blank" rel="noopener noreferrer">0x7f90599B2aE324Df21A2Ac531487C40B980d0f04</a><br><a href="https://sourcify.dev/#/lookup/84532/0x7f90599B2aE324Df21A2Ac531487C40B980d0f04" target="_blank" rel="noopener noreferrer">Sourcify</a></td><td>The mock quote asset. No real value.</td></tr>
+<tr><td>CALL vault &middot; Series 1</td><td class="addr"><a href="https://base-sepolia.blockscout.com/address/0x11e926Ba77F7af352af7C90F61310e39C7eAb44d" target="_blank" rel="noopener noreferrer">0x11e926Ba77F7af352af7C90F61310e39C7eAb44d</a><br><a href="https://sourcify.dev/#/lookup/84532/0x11e926Ba77F7af352af7C90F61310e39C7eAb44d" target="_blank" rel="noopener noreferrer">Sourcify</a></td><td>Premium 1.99 Mock USDC &middot; break-even 101.99</td></tr>
+<tr><td>PUT vault &middot; Series 2</td><td class="addr"><a href="https://base-sepolia.blockscout.com/address/0x55fe55068F83cf0E75B3589BFe656A5AEBbBbF3C" target="_blank" rel="noopener noreferrer">0x55fe55068F83cf0E75B3589BFe656A5AEBbBbF3C</a><br><a href="https://sourcify.dev/#/lookup/84532/0x55fe55068F83cf0E75B3589BFe656A5AEBbBbF3C" target="_blank" rel="noopener noreferrer">Sourcify</a></td><td>Premium 1.99 Mock USDC &middot; break-even 98.01</td></tr>
+</tbody>
+</table>
+
+<h2>Reading the reserves</h2>
+<p>Each vault&rsquo;s obligations are the funded unsold lots, the sold exercise reserves and any outstanding credits, counted in the same asset the vault holds. The reserves panel on the <a href="../../#reserves">main site</a> reads each vault&rsquo;s balance against those obligations straight from the chain, per series. A positive balance does not guarantee a transfer will succeed &mdash; see <a href="../risks/">Risks</a>.</p>
+<p class="updated">Last updated December 10, 2026</p>
+</article>
+
+</main>
+<footer>
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="../../">Afterclose</a>
+      <p>Fully collateralised, physically settled options on a tokenised stock. The upside stays open; the loss stops at the premium.</p>
+    </div>
+    <nav aria-label="Product">
+      <p class="foot-h">Product</p>
+      <ul>
+        <li><a href="/afterclose-demo/app/">Trading app</a></li>
+        <li><a href="../../#explorer">Payoff explorer</a></li>
+        <li><a href="../../#reserves">Reserves</a></li>
+        <li><a href="../../#next">What&rsquo;s next</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Docs">
+      <p class="foot-h">Docs</p>
+      <ul>
+        <li><a href="../../docs/">Docs home</a></li>
+        <li><a href="../../docs/#how-it-works">How it works</a></li>
+        <li><a href="../../docs/risks/">Risks</a></li>
+        <li><a href="../../docs/contracts/">Contracts &amp; verification</a></li>
+        <li><a href="../../whitepaper/">Whitepaper</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Proof">
+      <p class="foot-h">Proof</p>
+      <ul>
+        <li><a href="https://github.com/arrijalu/afterclose-demo" target="_blank" rel="noopener noreferrer">GitHub repo</a></li>
+        <li><a href="https://sepolia.basescan.org/address/0xb5edd87cae2f248397e91D1d4a2715B76146d92a" target="_blank" rel="noopener noreferrer">v2 contracts &middot; Basescan</a></li>
+        <li><a href="https://sourcify.dev/#/lookup/84532/0xb5edd87cae2f248397e91D1d4a2715B76146d92a" target="_blank" rel="noopener noreferrer">v2 contracts &middot; Sourcify</a></li>
+        <li><a href="https://base-sepolia.blockscout.com/address/0xb5edd87cae2f248397e91D1d4a2715B76146d92a" target="_blank" rel="noopener noreferrer">v2 contracts &middot; Blockscout</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="foot-legal">Base Sepolia testnet demo &middot; Mock assets &middot; No real value &middot; Not offered to U.S. persons &middot; Contracts unaudited &mdash; source verification is not an audit</p>
+</footer>
+</body>
+</html>
