@@ -319,7 +319,7 @@ footer a{text-decoration:underline}
 <section id="markets">
   <p class="eyebrow">Mock NVDAc · Base Sepolia · No value</p>
   <h1 id="market-heading">Markets</h1>
-  <p id="market-intro" class="standfirst">Prepaid call and put options on one mock stock token. Each sold lot has its delivery asset reserved before purchase. Exercise before expiry to exchange tokens at the fixed strike.</p>
+  <p id="market-intro" class="standfirst">Prepaid call and put options on one mock stock token. The v2 ladder lists strikes 90, 100 and 110 on each side. Each sold lot has its delivery asset reserved before purchase. Exercise before expiry to exchange tokens at the fixed strike.</p>
   <section id="market-chart" hidden aria-labelledby="chart-title">
     <div class="chart-top">
       <div>
@@ -358,13 +358,13 @@ footer a{text-decoration:underline}
     <div>
       <div id="market-table"></div>
       <p id="market-status" class="small strong" role="status">Reading Base Sepolia…</p>
-      <p class="small">A lot is one whole mock token. The demo started with 10 funded lots per side. Fillable lots count what can be bought under the current ask and backing; they do not measure broader market depth. Maker asks last up to 300 seconds.</p>
+      <p class="small">A lot is one whole mock token. Each v2 series started with 10 funded lots. Fillable lots count what can be bought under the current ask and backing; they do not measure broader market depth. v2 maker asks last up to 7 days (the v1 Day-1 series capped them at 300 seconds).</p>
       <p class="small">Single-maker demo desk: one configured maker posts both asks. <span id="basis-note">Reading the issuer display multiplier…</span></p>
     </div>
     <aside id="ticket" class="card ticket" hidden>
       <h2>Ticket</h2>
       <div class="controls">
-        <label>Series<select id="series"><option value="1">CALL</option><option value="2">PUT</option></select></label>
+        <label>Series<select id="series"><option value="1">CALL 90</option><option value="2">PUT 90</option><option value="3">CALL 100</option><option value="4">PUT 100</option><option value="5">CALL 110</option><option value="6">PUT 110</option></select></label>
         <label>Lots<input id="lots" inputmode="numeric" value="1" maxlength="18" autocomplete="off"></label>
       </div>
       <p id="mode" class="small strong"></p>
@@ -398,11 +398,11 @@ footer a{text-decoration:underline}
       </div>
     </aside>
   </div>
-  <dl id="stats-band" class="stripe" hidden aria-label="Live totals across both series">
+  <dl id="stats-band" class="stripe" hidden aria-label="Live totals across the ladder">
     <div><dt>Series live</dt><dd><b id="stat-series">—</b></dd></div>
     <div><dt>Lots funded</dt><dd><b id="stat-lots">—</b></dd></div>
     <div><dt>Exercises settled</dt><dd><b id="stat-exercises">—</b></dd></div>
-    <div><dt>Reserved · both vaults</dt><dd><b id="stat-reserved">—</b><span class="hint">Obligations summed from Proof of reserves</span></dd></div>
+    <div><dt>Reserved · the vaults</dt><dd><b id="stat-reserved">—</b><span class="hint">Obligations summed from Proof of reserves</span></dd></div>
   </dl>
 </section>
 
@@ -411,6 +411,17 @@ footer a{text-decoration:underline}
   <p id="position-status" role="status">Connect to read the lots held by your wallet.</p>
   <div id="position-table"></div>
   <p class="small" id="wallet-balances"></p>
+  <form id="transfer-form" hidden>
+    <p class="label">Transfer a position</p>
+    <div class="controls">
+      <label>Series<select id="transfer-series"></select></label>
+      <label>Lots<input id="transfer-lots" inputmode="numeric" value="1" maxlength="18" autocomplete="off"></label>
+      <label>Recipient address<input id="transfer-to" class="mono" placeholder="0x…" autocomplete="off" spellcheck="false" style="width:14rem"></label>
+    </div>
+    <div class="actions" style="grid-template-columns:1fr"><button id="transfer" type="button">Transfer lots</button></div>
+    <p id="transfer-status" class="small" role="status"></p>
+    <p class="small">safeTransferFrom moves the exact lot amount to the recipient; the transaction is simulated before your wallet is asked to sign. An active ask is not required.</p>
+  </form>
   <p class="small">An active ask is not required to exercise a position. No price feed is read during the swap.</p>
 </section>
 
@@ -508,6 +519,7 @@ footer a{text-decoration:underline}
       <div class="sub">
         <h3>Contract directory</h3>
         <div id="directory"></div>
+        <p class="small">v2 (current) is the six-series ladder with a 7-day quote lifetime. v1 is the Day-1 deployment — 5-minute quotes, post-lapse exercise proven (exercise <a href="https://base-sepolia.blockscout.com/tx/0x1650e61d10ca2862d266dce532ef2a2ddf92848b6f5f32c55997aa391a956a27" target="_blank" rel="noopener noreferrer">0x1650e61d…</a>, block 69,437,173) — kept untouched.</p>
       </div>
     </div>
   </section>
@@ -603,17 +615,38 @@ function route(isApp, hash, id){
 }
 
 const STOCK = 'Mock NVDAc · Base Sepolia · No value', QUOTE = 'Mock USDC';
+// v2 (current): six-series ladder (strikes 90 / 100 / 110, CALL + PUT), 7-day quote lifetime.
+// The mock tokens are the same ones v1 used.
 const A = {
   stock: '0x63480f9F4624F5C41E4845A95A8a0d6754Ed4507',
   quote: '0x7f90599B2aE324Df21A2Ac531487C40B980d0f04',
+  factory: '0xb5edd87cae2f248397e91D1d4a2715B76146d92a',
+  positions: '0xDC5CDC2B027244f1C048Ab2Bd51C058F1644BeEd',
+  pricer: '0x16f67Af977D04E1Ae4c283FA6d4D8479E4032E1c'
+};
+// v1 = Day-1 deployment (5-minute quotes, post-lapse exercise proven). Untouched; listed for reference.
+const A1 = {
   factory: '0xC0c910Ec8177A4A5C8bdb792cd42f94921c37A68',
-  positions: '0x9411589E5F9C8c4dBf1617B561C98eA9D85e6ee4'
+  positions: '0x9411589E5F9C8c4dBf1617B561C98eA9D85e6ee4',
+  callVault: '0x11e926Ba77F7af352af7C90F61310e39C7eAb44d',
+  putVault: '0x55fe55068F83cf0E75B3589BFe656A5AEBbBbF3C'
 };
 const book = [
-  { id: 1, side: 0, name: 'CALL', address: '0x11e926Ba77F7af352af7C90F61310e39C7eAb44d', from: 69296588n },
-  { id: 2, side: 1, name: 'PUT', address: '0x55fe55068F83cf0E75B3589BFe656A5AEBbBbF3C', from: 69296597n }
+  { id: 1, side: 0, name: 'CALL 90', strike: 90000000n, fixture: 11990000n, address: '0xfcd892abC1427ad071B19B62e486aa6B7421496A', from: 69805205n },
+  { id: 2, side: 1, name: 'PUT 90', strike: 90000000n, fixture: 1990000n, address: '0xE801ea1875703140F3FF66d3f7F855E66acCf887', from: 69805214n },
+  { id: 3, side: 0, name: 'CALL 100', strike: 100000000n, fixture: 1990000n, address: '0xd50d2407bAae2D5dEd4F0255eAD9177132d35aB6', from: 69805223n },
+  { id: 4, side: 1, name: 'PUT 100', strike: 100000000n, fixture: 1990000n, address: '0x829C18189b21d1C490BF5518Bf665dcE54742C8d', from: 69805232n },
+  { id: 5, side: 0, name: 'CALL 110', strike: 110000000n, fixture: 1990000n, address: '0xE1DF470eED515aC7B7B2C6ffbC1DbDdec4D969Ad', from: 69805241n },
+  { id: 6, side: 1, name: 'PUT 110', strike: 110000000n, fixture: 11990000n, address: '0x621B46f45c88550330bE6bbF8C99Dd4eC4991537', from: 69805250n }
 ];
-const ISO = '2026-12-12T01:52:55Z', EXPIRY = BigInt(Date.parse(ISO) / 1000);
+// v1 vaults stay visible in Exercise history so nothing about Day-1 is hidden.
+const day1 = [
+  { id: 1, side: 0, name: 'Day-1 CALL', strike: 100000000n, address: A1.callVault, from: 69296588n },
+  { id: 2, side: 1, name: 'Day-1 PUT', strike: 100000000n, address: A1.putVault, from: 69296597n }
+];
+const ISO = '2026-12-13T02:00:00Z', EXPIRY = BigInt(Date.parse(ISO) / 1000);
+// LOT/STRIKE/PREMIUM/REFERENCE are the 100-strike demo fixture used by the calculator and the
+// example ticket. Per-series strikes and fixture premiums live on the book entries above.
 const LOT = 100000000n, STRIKE = 100000000n, PREMIUM = 1990000n, REFERENCE = 100000000n;
 const RPC = 'https://sepolia.base.org', EXPLORER = 'https://base-sepolia.blockscout.com';
 const chain = {
@@ -633,7 +666,7 @@ function units(n, d, places = 0){
 }
 const money = n => `${units(n, 6, 2)} ${QUOTE}`;
 const stock = n => `${units(n, 8)} whole token${n === LOT ? '' : 's'} (${STOCK})`;
-const settlement = (s, n) => s.side === 0 ? [money(n * STRIKE), stock(n * LOT)] : [stock(n * LOT), money(n * STRIKE)];
+const settlement = (s, n) => s.side === 0 ? [money(n * s.strike), stock(n * LOT)] : [stock(n * LOT), money(n * s.strike)];
 function node(tag, text, cls){ const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
 function link(label, href, external = false){ const e = node('a', label); e.href = href; if (external){ e.target = '_blank'; e.rel = 'noopener noreferrer'; } return e; }
 const addressLink = (label, addr) => link(label, `${EXPLORER}/address/${addr}`, true);
@@ -658,7 +691,7 @@ function grid(parent, label, cols, rows, cls = ''){
 
 let viem, client, vaultAbi, tokenAbi, posAbi, factoryAbi, exerciseEvent;
 let marketBlock, firstSeen = 0, snapshot = null, refreshing = false, attempted = false;
-let selected = params.get('series') === '2' ? 2 : 1;
+const seriesParam = Number(params.get('series')); let selected = book.some(s => s.id === seriesParam) ? seriesParam : 3;
 const choose = (id, focus = false) => {
   selected = id; $('series').value = String(id);
   const url = new URL(location.href);
@@ -765,20 +798,22 @@ clock.paint();
 const marketRows = grid('market-table', 'Mock options markets',
   ['Side', 'Lot (raw units)', 'Strike per lot', 'Expiry (UTC)', 'Best ask per lot', 'Fillable lots', 'Locked collateral', 'Reference mark', 'Maker', 'Vault', 'Action'],
   book.map(s => {
-    const label = s.side === 0 ? 'call' : 'put';
+    const label = s.name.toLowerCase();
     const action = app ? node('button', `Select ${label}`, 'quiet') : link(`Open ${label} ticket`, route(true, 'ticket', s.id));
     if (app){ action.type = 'button'; action.onclick = () => choose(s.id, true); }
-    return [s.name, integer(LOT), money(STRIKE), ISO, 'Checking…', 'Unavailable', 'Checking…',
+    return [s.name, integer(LOT), money(s.strike), ISO, 'Checking…', 'Unavailable', 'Checking…',
       'Illustrative 100.00 · no live mark feed', 'Checking…', addressLink(`${s.name} vault`, s.address), action];
   }), 'markets').rows;
 
 function estimatedTime(block, seen){ return block.timestamp + BigInt(Math.floor(Math.max(0, performance.now() - seen) / 1000)); }
 function liveTime(){ return marketBlock ? estimatedTime(marketBlock, firstSeen) : BigInt(Math.floor(Date.now() / 1000)); }
 function age(seconds){ return `${seconds / 86400n}d ${seconds / 3600n % 24n}h ${seconds / 60n % 60n}m ${seconds % 60n}s`; }
+const utcClock = t => { const d = new Date(Number(t) * 1000); return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`; };
 function state(s, now){
   if (now >= EXPIRY) return { label: 'Series expired', depth: 0n, active: false };
   if (!s) return { label: attempted ? 'Market data unavailable' : 'Checking…', depth: null, active: false };
-  if (!s.price || now >= s.quoteEnd) return { label: 'No active quote', depth: 0n, active: false };
+  if (!s.price) return { label: 'No active quote', depth: 0n, active: false };
+  if (now >= s.quoteEnd) return { label: `No active quote (ask lapsed ${utcClock(s.quoteEnd)})`, depth: 0n, active: false };
   if (!s.backed) return { label: 'Backing shortfall', depth: 0n, active: false };
   if (!s.unsold) return { label: 'No funded lots available', depth: 0n, active: false };
   return { label: `${money(s.price)} · ${min(s.quoteEnd, EXPIRY) - now} s left`, depth: s.unsold, active: true };
@@ -823,7 +858,7 @@ function paintStats(snap, now){
   let tokenOwes = 0n, quoteOwes = 0n;
   for (const s of snap) for (const [label, , owes] of s.reserves) label === STOCK ? tokenOwes += owes : quoteOwes += owes;
   set('stat-series', String(live));
-  set('stat-lots', `${integer(funded)} across both series`);
+  set('stat-lots', `${integer(funded)} across six series`);
   set('stat-exercises', integer(BigInt(historyCount)));
   set('stat-reserved', `${units(tokenOwes, 8)} whole tokens · ${money(quoteOwes)}`);
   band.hidden = false;
@@ -846,13 +881,13 @@ async function readVault(s, blockNumber){
     ]
   });
   const v = Object.fromEntries(keys.map((k, i) => [k, data[i]]));
-  if (v.seriesId !== BigInt(s.id) || v.side !== s.side || v.expiry !== EXPIRY || v.strikePerLot !== STRIKE ||
+  if (v.seriesId !== BigInt(s.id) || v.side !== s.side || v.expiry !== EXPIRY || v.strikePerLot !== s.strike ||
       v.underlyingPerLot !== LOT || !eq(v.factory, A.factory) || !eq(v.positions, A.positions) ||
       !eq(v.underlying, A.stock) || !eq(v.quote, A.quote) || !eq(data.at(-1), s.address))
     throw Error('Unexpected deployed series terms');
   const collateral = v.fundedInventory + v.soldReserve;
   const stockOwes = v.underlyingCreditsTotal + (s.side === 0 ? collateral * LOT : 0n);
-  const quoteOwes = v.quoteCreditsTotal + (s.side === 1 ? collateral * STRIKE : 0n);
+  const quoteOwes = v.quoteCreditsTotal + (s.side === 1 ? collateral * s.strike : 0n);
   const stockBalance = data.at(-3), quoteBalance = data.at(-2);
   return {
     ...s, price: v.quotePrice, quoteEnd: v.quoteExpiresAt, version: v.quoteVersion,
@@ -933,8 +968,9 @@ async function loadHistory(){
     };
     const head = await get(`${EXPLORER}/api/v2/blocks`);
     const block = BigInt(head.items[0].height), topic = viem.toEventSelector(exerciseEvent);
-    if (block < book.at(-1).from) throw Error('Explorer has not indexed both vaults');
-    const pages = await Promise.all(book.map(async s => {
+    if (block < book.at(-1).from) throw Error('Explorer has not indexed all vaults');
+    const scanBook = [...book, ...day1];
+    const pages = await Promise.all(scanBook.map(async s => {
       const root = `${EXPLORER}/api/v2/addresses/${s.address}/logs`, events = [];
       let url = root;
       for (let pageIndex = 0; url && pageIndex < 50; pageIndex++){
@@ -953,12 +989,12 @@ async function loadHistory(){
     }));
     const logs = pages.flat();
     logs.sort((a, b) => a.blockNumber === b.blockNumber ? b.logIndex - a.logIndex : a.blockNumber > b.blockNumber ? -1 : 1);
-    historyCount = logs.length; historyFailure = false;
+    historyCount = logs.filter(l => book.some(s => eq(s.address, l.address))).length; historyFailure = false;
     set('history-status', logs.length ? 'Confirmed exercises' : 'No exercises recorded yet.');
     set('history-scope', `Confirmed exercise events only, from each vault’s deployment through block ${integer(block)}. Rejected signatures, simulations and reverted transactions are excluded.`);
     if (logs.length) grid('history-table', 'Confirmed exercises', ['Series', 'Lots', 'Holder pays', 'Holder receives', 'Block', 'Transaction'],
       logs.map(log => {
-        const s = book.find(item => eq(item.address, log.address));
+        const s = scanBook.find(item => eq(item.address, log.address));
         return [s.name, integer(log.args.lots), ...settlement(s, log.args.lots), integer(log.blockNumber), link('View transaction', txLink(log.transactionHash), true)];
       }));
   } catch (error){ console.warn(error); set('history-status', 'Exercise history unavailable.'); historyCount = null; historyFailure = true; }
@@ -967,7 +1003,17 @@ async function loadHistory(){
 
 // Main-site static tables and calculator
 if (!app){
-  const contracts = [[STOCK, A.stock], [QUOTE, A.quote], ['SeriesFactory', A.factory], ['Positions (ERC-1155)', A.positions], ...book.map(s => [`${s.name} vault · Series ${s.id}`, s.address])];
+  const contracts = [
+    [STOCK, A.stock], [QUOTE, A.quote],
+    ['SeriesFactory · v2 (current)', A.factory],
+    ['Positions (ERC-1155) · v2', A.positions],
+    ['ReferencePricer · v2', A.pricer],
+    ...book.map(s => [`${s.name} vault · v2 · Series ${s.id}`, s.address]),
+    ['SeriesFactory · v1 Day-1', A1.factory],
+    ['Positions (ERC-1155) · v1 Day-1', A1.positions],
+    ['CALL vault · v1 Day-1 · Series 1', A1.callVault],
+    ['PUT vault · v1 Day-1 · Series 2', A1.putVault]
+  ];
   grid('directory', 'Contract directory', ['Contract', 'Address and Blockscout', 'Verified source'], contracts.map(([label, a]) => {
     const address = addressLink(a, a); address.className = 'mono small';
     return [label, address, link('Sourcify', `https://sourcify.dev/#/lookup/84532/${a}`, true)];
@@ -977,7 +1023,7 @@ if (!app){
     ['Margin and carry', 'Mark-based liquidation; funding may apply', 'Borrow interest and collateral-ratio liquidation', 'Fully paid standalone longs generally have no mark-based buyer liquidation', 'No buyer margin, funding payments or price-based liquidation', 'No borrowing and no carry'],
     ['Delivery and timing', 'Usually no stock-token delivery; hours and depth vary by venue', 'You hold tokens and owe debt; exits depend on lending and swap liquidity', 'Settlement and broker deadlines follow the listed contract and broker rules', 'Physical token delivery before expiry; requires exercise inputs, transferable tokens and a working chain', 'Fills only if the pool reaches your price; the order dies at the opening bell'],
     ['Maximum loss', 'Set by the venue mark and its margin rules, not by a premium', 'The borrowed leg can be liquidated at the collateral ratio', 'The premium, for a fully paid standalone long', 'The premium per lot; gas is separate', 'The full spot amount at risk while the order waits'],
-    ['Fill and cost', 'No premium or strike; funding may apply', 'Borrow interest; no premium or strike', 'Listed premium and strike; fills follow the exchange book', 'Fixed 1.99 Mock USDC premium and 100.00 strike; settles in mock tokens', 'Settles in the token; no premium and no strike']
+    ['Fill and cost', 'No premium or strike; funding may apply', 'Borrow interest; no premium or strike', 'Listed premium and strike; fills follow the exchange book', 'Fixed demo premium and strike per series (1.99 at the 100 strike); settles in mock tokens', 'Settles in the token; no premium and no strike']
   ], 'comparison');
   grid('divergence-table', 'Implementation comparison', ['Feature', 'Roster Finance, as documented', 'Afterclose'], [
     ['Chain and receipt', 'Solana; Token-2022 position mint per series', 'Base Sepolia; shared ERC-1155 with one ID per series'],
@@ -986,11 +1032,14 @@ if (!app){
     ['Premium', 'Documents volatility, utilization and session as inputs; exact premium equation unpublished', 'Fixed demo ask of 1.99 Mock USDC per lot; the 55% annual-volatility ATM assumption is our own pricing design choice'],
     ['Expiry under token pause', 'Documentation describes a pause-related expiry extension', 'Fixed cutoff; no promised extension']
   ], 'comparison');
+  const calcText = () => `${(Number($('expected').value) / 100).toFixed(2)} Mock USDC per token`;
   $('expected').oninput = () => {
     const raw = BigInt($('expected').value) * 10000n, result = (raw > STRIKE ? raw - STRIKE : 0n) - PREMIUM;
     set('price', `${money(raw)} per token`);
     set('payoff', `${result > 0n ? '+' : ''}${money(result)}`);
+    $('expected').setAttribute('aria-valuetext', calcText());
   };
+  $('expected').setAttribute('aria-valuetext', calcText());
   $('refresh-history').onclick = loadHistory;
 }
 
@@ -1010,8 +1059,9 @@ function syncWallet(nextAccount, nextChain){
   render();
 }
 function drawPositions(){
-  if (!holdings) return;
+  if (!holdings){ $('transfer-form').hidden = true; return; }
   const active = holdings.some(n => n > 0n);
+  syncTransferForm();
   set('position-status', active ? 'Positions held by your wallet' : 'No positions in this wallet.');
   if (!active){ $('position-table').replaceChildren(); return; }
   const expired = liveTime() >= EXPIRY;
@@ -1021,6 +1071,48 @@ function drawPositions(){
     return [s.name, integer(holdings[s.id - 1]), expired ? 'Expired receipt. No exercise rights.' : 'Before expiry', button];
   }));
 }
+// Position transfer (POLISH-V2 Part 5): recipient + exact lot amount, simulated before the write.
+function syncTransferForm(){
+  const form = $('transfer-form');
+  const held = holdings ? book.filter((_, i) => holdings[i] > 0n) : [];
+  form.hidden = held.length === 0 || !account || walletChain !== chain.id;
+  if (form.hidden) return;
+  const sel = $('transfer-series');
+  const keep = sel.value;
+  sel.replaceChildren(...held.map(s => { const o = node('option', s.name); o.value = String(s.id); return o; }));
+  if (held.some(s => String(s.id) === keep)) sel.value = keep;
+}
+async function transferLots(){
+  if (busy || !client || !account || walletChain !== chain.id || !holdings) return;
+  const holder = account, epoch = walletEpoch;
+  const s = book.find(x => String(x.id) === $('transfer-series').value);
+  const to = $('transfer-to').value.trim();
+  const nRaw = $('transfer-lots').value;
+  if (!s){ set('transfer-status', 'Choose a series you hold.'); return; }
+  if (!/^0x[0-9a-fA-F]{40}$/.test(to)){ set('transfer-status', 'Enter a valid recipient address (0x…).'); return; }
+  if (!/^[0-9]{1,18}$/.test(nRaw)){ set('transfer-status', 'Enter a positive whole number of lots.'); return; }
+  const n = BigInt(nRaw);
+  if (n === 0n || n > holdings[s.id - 1]){ set('transfer-status', 'You do not hold that many lots.'); return; }
+  busy = true; set('transfer-status', ''); render();
+  try {
+    const call = request(A.positions, posAbi, 'safeTransferFrom', [holder, to, BigInt(s.id), n]);
+    const sim = await client.simulateContract({ ...call, account: holder });
+    const [[current], id] = await Promise.all([provider.request({ method: 'eth_accounts' }), provider.request({ method: 'eth_chainId' })]);
+    if (epoch !== walletEpoch || !eq(current, holder) || Number(id) !== chain.id) throw userError('The wallet account or network changed.');
+    set('transfer-status', `Simulated. Review the transfer of ${integer(n)} lot(s) of ${s.name} to ${to.slice(0, 6)}…${to.slice(-4)} in your wallet.`);
+    const wallet = viem.createWalletClient({ chain, transport: viem.custom(provider, { retryCount: 0 }) });
+    const hash = await wallet.writeContract(sim.request);
+    $('receipt').href = txLink(hash); $('receipt').hidden = false;
+    set('transfer-status', 'Transfer submitted.');
+    let receipt;
+    try { receipt = await client.waitForTransactionReceipt({ hash, timeout: 60000 }); }
+    catch { throw userError('Confirmation unavailable. Check the transaction before retrying.'); }
+    $('receipt').href = txLink(receipt.transactionHash);
+    if (receipt.status !== 'success') throw userError('Transfer reverted. The position did not move.');
+    set('transfer-status', `Transferred ${integer(n)} lot(s) of ${s.name} to ${to}.`);
+    await loadPositions(receipt.blockNumber);
+  } catch (error){ report(error); } finally { busy = false; render(); }
+}
 async function loadPositions(blockNumber){
   if (!account || !client) return;
   const order = ++holdingRead, epoch = walletEpoch, holder = account;
@@ -1029,14 +1121,12 @@ async function loadPositions(blockNumber){
       client.multicall({ blockNumber, allowFailure: false, contracts: book.map(s => request(A.positions, posAbi, 'balanceOf', [holder, BigInt(s.id)])) }),
       client.multicall({ blockNumber, allowFailure: false, contracts: [
         request(A.quote, tokenAbi, 'balanceOf', [holder]),
-        request(A.stock, tokenAbi, 'balanceOf', [holder]),
-        request(A.quote, tokenAbi, 'allowance', [holder, book[0].address]),
-        request(A.stock, tokenAbi, 'allowance', [holder, book[1].address])
+        request(A.stock, tokenAbi, 'balanceOf', [holder])
       ]})
     ]);
     if (order === holdingRead && epoch === walletEpoch){
       holdings = lotsHeld; drawPositions();
-      set('wallet-balances', `Wallet balances · ${money(balances[0])} · ${units(balances[1], 8)} whole mock tokens · approvals: ${money(balances[2])} to the CALL vault, ${units(balances[3], 8)} whole tokens to the PUT vault.`);
+      set('wallet-balances', `Wallet balances · ${money(balances[0])} · ${units(balances[1], 8)} whole mock tokens. Approvals are exact-amount, per action.`);
       render();
     }
   } catch (error){
@@ -1050,8 +1140,8 @@ function feeOn(total){ return total * 10n / 10000n; }
 function renderTicket(fresh, now){
   const s = book[selected - 1], v = fresh?.[selected - 1], n = lots(), active = state(v, now);
   set('mode', active.active ? 'Live quote' : 'Example only. No executable ask.');
-  const premium = active.active ? v.price : PREMIUM, total = premium * n;
-  const breakeven = s.side === 0 ? STRIKE + premium : STRIKE - premium;
+  const premium = active.active ? v.price : s.fixture, total = premium * n;
+  const breakeven = s.side === 0 ? s.strike + premium : s.strike - premium;
   const moveBps = (breakeven - REFERENCE) * 10000n / REFERENCE;
   const [paid, received] = settlement(s, n);
   const terms = [
@@ -1159,7 +1249,7 @@ async function transact(kind){
       if (n > balance || n > current.sold) throw userError('Not enough position lots.');
     }
     const token = kind === 'buy' || s.side === 0 ? A.quote : A.stock;
-    const amount = kind === 'buy' ? current.price * n : (s.side === 0 ? STRIKE : LOT) * n;
+    const amount = kind === 'buy' ? current.price * n : (s.side === 0 ? s.strike : LOT) * n;
     const [balance, allowance] = await client.multicall({
       blockNumber: block.number, allowFailure: false,
       contracts: [request(token, tokenAbi, 'balanceOf', [holder]), request(token, tokenAbi, 'allowance', [holder, s.address])]
@@ -1634,13 +1724,14 @@ if (app){
   $('buy').onclick = () => transact('buy');
   $('exercise').onclick = () => transact('exercise');
   $('faucet').onclick = faucet;
+  $('transfer').onclick = transferLots;
   void chart.boot();
 }
 
 // Startup: render first, then load viem so a blocked CDN does not hide the example ticket.
 render();
 try {
-  viem = await import('https://esm.sh/viem@2.58.10?bundle');
+  viem = await import(siteRoot() + 'vendor/viem.js'); // vendored — no runtime CDN import
   client = viem.createPublicClient({ chain, transport: viem.http(RPC, { timeout: 8000, retryCount: 1 }) });
   vaultAbi = viem.parseAbi([
     ...numeric.map(k => `function ${k}() view returns (uint256)`),
@@ -1655,7 +1746,7 @@ try {
     'function balanceOf(address) view returns (uint256)', 'function allowance(address,address) view returns (uint256)',
     'function approve(address,uint256) returns (bool)', 'function mint(address,uint256)'
   ]);
-  posAbi = viem.parseAbi(['function balanceOf(address,uint256) view returns (uint256)']);
+  posAbi = viem.parseAbi(['function balanceOf(address,uint256) view returns (uint256)', 'function safeTransferFrom(address,address,uint256,uint256)']);
   factoryAbi = viem.parseAbi(['function seriesVault(uint256) view returns (address)']);
   exerciseEvent = viem.parseAbiItem('event Exercised(uint256 indexed seriesId, address indexed holder, uint256 lots, uint256 strikeTotal)');
   void refresh();
