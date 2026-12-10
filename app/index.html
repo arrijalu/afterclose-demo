@@ -1095,7 +1095,7 @@ async function transferLots(){
   if (n === 0n || n > holdings[s.id - 1]){ set('transfer-status', 'You do not hold that many lots.'); return; }
   busy = true; set('transfer-status', ''); render();
   try {
-    const call = request(A.positions, posAbi, 'safeTransferFrom', [holder, to, BigInt(s.id), n]);
+    const call = request(A.positions, posAbi, 'safeTransferFrom', [holder, to, BigInt(s.id), n, '0x']);
     const sim = await client.simulateContract({ ...call, account: holder });
     const [[current], id] = await Promise.all([provider.request({ method: 'eth_accounts' }), provider.request({ method: 'eth_chainId' })]);
     if (epoch !== walletEpoch || !eq(current, holder) || Number(id) !== chain.id) throw userError('The wallet account or network changed.');
@@ -1746,7 +1746,7 @@ try {
     'function balanceOf(address) view returns (uint256)', 'function allowance(address,address) view returns (uint256)',
     'function approve(address,uint256) returns (bool)', 'function mint(address,uint256)'
   ]);
-  posAbi = viem.parseAbi(['function balanceOf(address,uint256) view returns (uint256)', 'function safeTransferFrom(address,address,uint256,uint256)']);
+  posAbi = viem.parseAbi(['function balanceOf(address,uint256) view returns (uint256)', 'function safeTransferFrom(address,address,uint256,uint256,bytes)']);
   factoryAbi = viem.parseAbi(['function seriesVault(uint256) view returns (address)']);
   exerciseEvent = viem.parseAbiItem('event Exercised(uint256 indexed seriesId, address indexed holder, uint256 lots, uint256 strikeTotal)');
   void refresh();
