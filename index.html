@@ -413,6 +413,42 @@ html.v3js .rv.in{opacity:1;transform:none}
   .scene{transition:none}
   .scene svg .dot{animation:none}
 }
+/* polish-v3 addendum — point 5: the weekend, told hour by hour (design only) */
+#wknd .eyebrow{color:#a9a396}
+#wknd .standfirst{color:var(--paper-dim)}
+.wk-cols-head,.wk-row{display:grid;grid-template-columns:minmax(0,1fr) 9rem minmax(0,1fr);gap:0 clamp(1rem,3vw,2.4rem)}
+.wk-cols-head{margin-top:2.4rem;padding-bottom:.9rem;border-bottom:1px solid var(--night-line)}
+.wk-cols-head h3{margin:0}
+.wk-cols-head p{margin:.35rem 0 0;font-size:.84rem;line-height:1.55;color:#a9a396;max-width:40ch}
+.wk{background:linear-gradient(var(--night-line),var(--night-line)) center top/1px 100% no-repeat}
+.wk-row{padding:1.15rem 0;border-bottom:1px solid var(--night-line)}
+.wk-row p{margin:0;font-size:.95rem;line-height:1.62;max-width:47ch}
+.wk-row p b{color:#f2eee3;font-weight:600}
+.wk-row .fig{font-family:var(--mono);color:#f2eee3;white-space:nowrap}
+.wk-t{text-align:center}
+.wk-when{display:inline-block;font:600 .62rem/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--paper-dim);background:var(--night);border:1px solid var(--night-line);border-radius:999px;padding:.3rem .65rem;white-space:nowrap}
+.wk-out .wk-big{font-family:var(--display);font-size:clamp(2.3rem,5vw,3.5rem);line-height:1;letter-spacing:-.02em;color:#f2eee3;margin:0 0 .35rem}
+.wk-out.loss .wk-big{color:var(--accent)}
+.wk-note{margin-top:1.4rem;max-width:78ch}
+.wk-handoff{font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.35;color:#f2eee3;max-width:44ch;margin:1.6rem 0 0}
+.wk-handoff a{color:#f2eee3;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:.25em}
+html.v3js #wknd .wk-cols-head,html.v3js #wknd .wk-row{opacity:0;transform:translateY(14px);transition:opacity .65s ease,transform .65s ease}
+html.v3js #v3-hero.in #wknd .wk-cols-head,html.v3js #v3-hero.in #wknd .wk-row{opacity:1;transform:none}
+html.v3js #v3-hero.in #wknd .wk-row:nth-child(2){transition-delay:.12s}
+html.v3js #v3-hero.in #wknd .wk-row:nth-child(3){transition-delay:.26s}
+html.v3js #v3-hero.in #wknd .wk-row:nth-child(4){transition-delay:.4s}
+html.v3js #v3-hero.in #wknd .wk-row:nth-child(5){transition-delay:.52s}
+html.v3js #v3-hero.in #wknd .wk-row:nth-child(6){transition-delay:.68s}
+@media (max-width:820px){
+  .wk-cols-head,.wk-row{grid-template-columns:1fr;gap:.5rem}
+  .wk{background:none}
+  .wk-t{text-align:left;order:-1}
+  .wk-cols-head .wk-t{display:none}
+  .wk-row{padding:.95rem 0}
+}
+@media (prefers-reduced-motion:reduce){
+  html.v3js #wknd .wk-cols-head,html.v3js #wknd .wk-row{opacity:1;transform:none;transition:none}
+}
 </style>
 </head>
 <body>
@@ -437,6 +473,88 @@ html.v3js .rv.in{opacity:1;transform:none}
 
 <div id="v3-hero" hidden>
   <div class="marquee" aria-hidden="true"><div class="marquee-track" id="mq-track"></div></div>
+
+  <section id="wknd" class="night" aria-labelledby="wknd-title">
+    <div class="wrap">
+      <p class="eyebrow">The problem</p>
+      <h2 id="wknd-title">The weekend, told hour by hour</h2>
+      <p class="standfirst">The share trades 32.5 hours a week; the token trades 168. A whole weekend fits in the gap. Here it is twice, over the same hours: on the left, a leveraged long with nothing capping the loss; on the right, the Afterclose CALL 100.</p>
+
+      <div class="wk-cols-head">
+        <div>
+          <h3>No cap — a leveraged long</h3>
+          <p>A worked example, with its assumptions stated — not a record of a real trade.</p>
+        </div>
+        <div class="wk-t" aria-hidden="true"></div>
+        <div>
+          <h3>The Afterclose CALL 100</h3>
+          <p>The live series&rsquo; own terms: strike 100.00, premium 1.99 Mock USDC.</p>
+        </div>
+      </div>
+
+      <div class="wk">
+        <div class="wk-row">
+          <div>
+            <p><b>Position opened.</b> Long 100 tokens at the 100.00 mark — <span class="fig">10,000 Mock USDC</span> of exposure on <span class="fig">1,000</span> posted, 10&times; leverage. Liquidation price <span class="fig">95.00</span>; at <span class="fig">90.00</span> the margin is gone. The weekend is now inside the position.</p>
+          </div>
+          <div class="wk-t"><span class="wk-when">Fri · before the close</span></div>
+          <div>
+            <p><b>One lot bought.</b> The CALL 100 costs <span class="fig">1.99 Mock USDC</span>, paid once. From this click the worst case is <span class="fig">&minus;1.99</span> — printed on the ticket, and it cannot move.</p>
+          </div>
+        </div>
+        <div class="wk-row">
+          <div>
+            <p><b>The bell.</b> The share session ends and does not reopen until Monday. The token trades on — into a weekend book far thinner than the weekday one.</p>
+          </div>
+          <div class="wk-t"><span class="wk-when">Fri · 16:00 New York</span></div>
+          <div>
+            <p><b>The bell.</b> The contract does not notice. The delivery token was reserved before the sale, and exercise reads no price feed — there is nothing in it for a weekend print to move.</p>
+          </div>
+        </div>
+        <div class="wk-row">
+          <div>
+            <p><b>The wick.</b> A seller walks the thin book down to <span class="fig">88.00</span> — through the 95.00 liquidation price, and through the 90.00 the margin covered. The venue closes the position into that book: the loss at the wick is <span class="fig">1,200</span> against <span class="fig">1,000</span> posted. Nothing is returned.</p>
+          </div>
+          <div class="wk-t"><span class="wk-when">Sat · the thin hours</span></div>
+          <div>
+            <p><b>The same print.</b> The token shows 88.00 — and nothing happens. No margin to top up, no funding to pay, no liquidation price to cross. The holder can wait without topping up.</p>
+          </div>
+        </div>
+        <div class="wk-row">
+          <div>
+            <p><b>Closed out.</b> The position no longer exists. Whatever the share does on Monday belongs to whoever is still holding.</p>
+          </div>
+          <div class="wk-t"><span class="wk-when">Sat — Sun</span></div>
+          <div>
+            <p><b>Still holding.</b> The worst case is still <span class="fig">&minus;1.99</span>. It has not changed since Friday, and nothing over the weekend can change it.</p>
+          </div>
+        </div>
+        <div class="wk-row">
+          <div>
+            <p><b>The open.</b> The share reopens higher and the token marks <span class="fig">110.00</span> — the move the position was opened for, arriving two days after the position ended.</p>
+          </div>
+          <div class="wk-t"><span class="wk-when">Mon · 09:30 New York</span></div>
+          <div>
+            <p><b>The open.</b> The token marks <span class="fig">110.00</span>. Exercise before expiry: pay the <span class="fig">100.00</span> strike, receive one whole token — <span class="fig">10.00</span> of intrinsic value against the 1.99 premium.</p>
+          </div>
+        </div>
+        <div class="wk-row">
+          <div class="wk-out loss">
+            <p class="wk-big">&minus;1,000</p>
+            <p>The whole margin — gone on Saturday, on a move that had reversed by Monday.</p>
+          </div>
+          <div class="wk-t"><span class="wk-when">The weekend, settled</span></div>
+          <div class="wk-out">
+            <p class="wk-big">+8.01</p>
+            <p>Net of the premium — and the worst case was &minus;1.99 all weekend.</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="small wk-note">Checking the left column: 100 tokens at 100.00 is 10,000 Mock USDC of exposure; 1,000 posted is 10&times; leverage; a 5% maintenance margin (500) puts liquidation at 95.00, and the margin itself is exhausted at 90.00 — so a wick to 88.00 leaves nothing to return. It illustrates the mechanism; it is not a record of an actual trade. The right column needs no assumptions: at a 110.00 mark the CALL 100 carries 10.00 of intrinsic value against the 1.99 premium — the same +8.01 the payoff explorer on this page computes, before gas.</p>
+      <p class="wk-handoff">Same token, same weekend, same Monday price. The only difference is what was bought on Friday — <a href="#different">which is the next section</a>.</p>
+    </div>
+  </section>
 
   <section id="different" aria-labelledby="different-title">
     <p class="eyebrow">How it is different</p>
