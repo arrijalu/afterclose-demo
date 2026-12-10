@@ -626,6 +626,99 @@ html.v3js #v3-hero.in .wk-pt3{transition-delay:2.15s}
   .wk-row > div:first-child,.wk-row > div:last-child{padding:.8rem .85rem}
 }
 </style>
+
+<style>
+/* ===== polish-v6 (fill the two empty regions; content, terms, wiring unchanged) ===== */
+/* 1 — weekend heading: the 168-hour week beside the standfirst */
+.wk-head{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(1.6rem,4vw,3.4rem);align-items:center}
+.wk-head .standfirst{max-width:48ch}
+.wk-hours{margin:0;padding:1.15rem 1.2rem 1.05rem;background:linear-gradient(180deg,#141310,#100f0c);border:1px solid var(--night-line);border-radius:14px;box-shadow:0 30px 60px -42px rgba(0,0,0,.9)}
+.wk-hours-top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.9rem}
+.wk-hours-top span{font:600 .63rem/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8f8b80}
+.wk-hours-top b{font-size:1.35rem;font-weight:700;letter-spacing:-.02em;color:#f2f0ea}
+.wk-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem}
+.wk-day{position:relative;height:3.4rem;border-radius:7px;background:repeating-linear-gradient(135deg,#171510 0 6px,#12100c 6px 12px);box-shadow:inset 0 0 0 1px rgba(242,240,234,.06);overflow:hidden}
+.wk-day .wk-lit{position:absolute;top:0;bottom:0;left:39.6%;width:27.1%;background:linear-gradient(180deg,#ffe9d6,#e85a24);box-shadow:0 0 16px rgba(232,90,36,.55)}
+.wk-day.wk-wknd{background:repeating-linear-gradient(135deg,rgba(232,90,36,.13) 0 6px,rgba(232,90,36,.05) 6px 12px)}
+.wk-day span{position:absolute;left:0;right:0;bottom:.32rem;text-align:center;font:600 .58rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#8f8b80}
+.wk-day.wk-wknd span{color:#ff9a7a}
+.wk-legend{display:grid;gap:.45rem;margin-top:1rem}
+.wk-legend p{display:flex;align-items:center;gap:.55rem;margin:0;font-size:.86rem;line-height:1.45;color:#a9a396}
+.wk-legend b{color:#f2f0ea;font-variant-numeric:tabular-nums}
+.wk-legend .sw{flex:0 0 auto;width:.85rem;height:.85rem;border-radius:3px}
+.wk-legend .sw.lit{background:linear-gradient(180deg,#ffe9d6,#e85a24)}
+.wk-legend .sw.dark{background:repeating-linear-gradient(135deg,#23201a 0 4px,#161410 4px 8px);box-shadow:inset 0 0 0 1px rgba(242,240,234,.12)}
+html.v3js .wk-day .wk-lit{transform:scaleY(0);transform-origin:bottom}
+html.v3js #v3-hero.in .wk-day .wk-lit{transform:scaleY(1);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+html.v3js #v3-hero.in .wk-day:nth-child(2) .wk-lit{transition-delay:.12s}
+html.v3js #v3-hero.in .wk-day:nth-child(3) .wk-lit{transition-delay:.24s}
+html.v3js #v3-hero.in .wk-day:nth-child(4) .wk-lit{transition-delay:.36s}
+html.v3js #v3-hero.in .wk-day:nth-child(5) .wk-lit{transition-delay:.48s}
+/* 2 — "the weekend, in one call" to the weekend-section standard */
+.oc-panel{margin:1.9rem 0 0;padding:1.2rem 1.2rem .9rem;background:linear-gradient(180deg,#141310,#100f0c);border:1px solid var(--night-line);border-radius:14px;box-shadow:0 30px 60px -42px rgba(0,0,0,.9)}
+.oc-panel svg{display:block;width:100%;height:auto}
+.oc-panel figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.55;color:#a9a396;max-width:76ch}
+.oc-lab{font:600 15px/1 var(--mono);letter-spacing:.09em;fill:#8f8b80}
+.oc-grid{stroke:rgba(242,240,234,.08)}
+.oc-shut{fill:rgba(242,240,234,.035);stroke:rgba(242,240,234,.07)}
+.oc-zone{fill:rgba(255,122,92,.08)}
+.oc-zone-line{stroke:#ff7a5c;stroke-width:1.4;stroke-dasharray:7 5;opacity:.85}
+.oc-zone-lab{fill:#ff7a5c}
+.oc-area{fill:url(#oc-fill)}
+.oc-path{fill:none;stroke:url(#oc-line);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.oc-pt circle{fill:#0a0a0b;stroke:#f2f0ea;stroke-width:2.5}
+.oc-pt2 circle{stroke:#ff7a5c}
+.oc-pt3 circle{stroke:#4cc38a}
+.oc-pt text{font:600 15px/1 var(--mono);letter-spacing:.1em;fill:#a9a396}
+.oc-pt .oc-num{font:700 30px/1 var(--sans);letter-spacing:-.01em;fill:#f2f0ea}
+.oc-pt .oc-num-bad{fill:#ff7a5c}
+.oc-pt .oc-num-good{fill:#4cc38a}
+html.v3js .oc-path{stroke-dasharray:900;stroke-dashoffset:900}
+html.v3js #weekend.in .oc-path{stroke-dashoffset:0;transition:stroke-dashoffset 1.8s ease .15s}
+html.v3js .oc-area{opacity:0}
+html.v3js #weekend.in .oc-area{opacity:1;transition:opacity 1.1s ease .8s}
+html.v3js .oc-pt{opacity:0}
+html.v3js #weekend.in .oc-pt{opacity:1;transition:opacity .5s ease}
+html.v3js #weekend.in .oc-pt1{transition-delay:.3s}
+html.v3js #weekend.in .oc-pt2{transition-delay:1.05s}
+html.v3js #weekend.in .oc-pt3{transition-delay:1.8s}
+#weekend .cols{align-items:stretch;gap:clamp(1rem,2.6vw,1.8rem)}
+#weekend .cols > article{position:relative;overflow:hidden;padding:1.35rem 1.45rem 1.25rem;border-radius:14px;display:flex;flex-direction:column}
+#weekend .cols > article:first-child{background:rgba(232,90,36,.055);box-shadow:inset 0 0 0 1px rgba(232,90,36,.16)}
+#weekend .cols > article:last-child{background:rgba(76,195,138,.05);box-shadow:inset 0 0 0 1px rgba(76,195,138,.17)}
+.night #weekend .cols > article + article{border-left:0;padding-left:1.45rem}
+#weekend .cols > article::before{position:absolute;bottom:-.28em;right:.02em;font-size:7.5rem;font-weight:800;letter-spacing:-.04em;line-height:1;pointer-events:none}
+#weekend .cols > article:first-child::before{content:"32.5";color:rgba(255,122,92,.13)}
+#weekend .cols > article:last-child::before{content:"168";color:rgba(76,195,138,.13)}
+#weekend .cols h3{position:relative;margin-top:0}
+#weekend .cols > article:first-child h3{color:#ff9a7a}
+#weekend .cols > article:last-child h3{color:#7fd6a8}
+#weekend .cols p{position:relative}
+#weekend .cols > article:first-child{justify-content:space-between}
+#weekend .cols > article:first-child p{border-top:1px solid rgba(255,122,92,.14);margin:0;padding:.9rem 0 .2rem}
+#weekend .cols > article:first-child p:first-of-type{border-top:0}
+#weekend .stats{border:0;padding:0;gap:clamp(.8rem,2vw,1.2rem);margin:1.8rem 0 1.2rem}
+#weekend .stats > div{background:linear-gradient(180deg,#141310,#100f0c);border:1px solid var(--night-line);border-top:2px solid var(--accent);border-radius:12px;padding:1.15rem 1.25rem 1.05rem}
+#weekend .stats > div:nth-child(2){border-top-color:#ff7a5c}
+#weekend .stats > div:nth-child(3){border-top-color:#4cc38a}
+#weekend .stats dd{max-width:none;opacity:.85}
+@media (max-width:900px){
+  .wk-head{grid-template-columns:1fr;gap:1.4rem}
+  .wk-hours{max-width:34rem}
+}
+@media (max-width:760px){
+  .oc-panel{padding:.8rem .55rem .65rem;border-radius:10px}
+  #weekend .cols > article{padding:1.05rem 1.1rem 1rem}
+  .night #weekend .cols > article + article{padding-left:1.1rem}
+  #weekend .stats{grid-template-columns:1fr}
+  .wk-day{height:2.9rem}
+}
+@media (prefers-reduced-motion:reduce){
+  html.v3js .wk-day .wk-lit{transform:none;transition:none}
+  html.v3js .oc-path{stroke-dashoffset:0;transition:none}
+  html.v3js .oc-area,html.v3js .oc-pt{opacity:1;transition:none}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -654,9 +747,21 @@ html.v3js #v3-hero.in .wk-pt3{transition-delay:2.15s}
 
   <section id="wknd" class="night" aria-labelledby="wknd-title">
     <div class="wrap">
-      <p class="eyebrow">The problem</p>
-      <h2 id="wknd-title">The weekend, told hour by hour</h2>
-      <p class="standfirst">The share trades 32.5 hours a week; the token trades 168. A whole weekend fits in the gap. Here it is twice, over the same hours: on the left, a leveraged long with nothing capping the loss; on the right, the Afterclose CALL 100.</p>
+      <div class="wk-head">
+        <div>
+          <p class="eyebrow">The problem</p>
+          <h2 id="wknd-title">The weekend, told hour by hour</h2>
+          <p class="standfirst">The share trades 32.5 hours a week; the token trades 168. A whole weekend fits in the gap. Here it is twice, over the same hours: on the left, a leveraged long with nothing capping the loss; on the right, the Afterclose CALL 100.</p>
+        </div>
+        <div class="wk-hours" role="img" aria-label="One week is 168 hours. Regular U.S. share sessions cover 32.5 of them, weekday daytime only; for the other 135.5 hours the token still trades.">
+          <div class="wk-hours-top"><span>One week</span><b>168 hours</b></div>
+          <div class="wk-week" aria-hidden="true"><div class="wk-day"><i class="wk-lit"></i><span>Mon</span></div><div class="wk-day"><i class="wk-lit"></i><span>Tue</span></div><div class="wk-day"><i class="wk-lit"></i><span>Wed</span></div><div class="wk-day"><i class="wk-lit"></i><span>Thu</span></div><div class="wk-day"><i class="wk-lit"></i><span>Fri</span></div><div class="wk-day wk-wknd"><span>Sat</span></div><div class="wk-day wk-wknd"><span>Sun</span></div></div>
+          <div class="wk-legend" aria-hidden="true">
+            <p><i class="sw lit"></i><span><b>32.5 h</b> — regular U.S. share sessions</span></p>
+            <p><i class="sw dark"></i><span><b>135.5 h</b> — the token still trades</span></p>
+          </div>
+        </div>
+      </div>
 
       <figure class="wk-tape" aria-label="The weekend tape: token price from the Friday close at 100.00, through the Saturday wick to 88.00, to the Monday open at 110.00, against the leveraged long's 95.00 liquidation level.">
         <svg viewBox="0 0 960 300" role="img" aria-hidden="true" focusable="false">
@@ -1038,17 +1143,34 @@ html.v3js #v3-hero.in .wk-pt3{transition-delay:2.15s}
   <section id="weekend" class="night">
     <div class="wrap">
       <h2>The weekend, in one call</h2>
-      <figure>
-        <svg class="chart" viewBox="0 0 440 216" role="img" aria-labelledby="chart-title chart-desc">
+      <figure class="oc-panel">
+        <svg viewBox="0 0 960 360" role="img" aria-labelledby="chart-title chart-desc">
           <title id="chart-title">Illustrative mock token price</title>
           <desc id="chart-desc">Reference 100, Saturday 75, before expiry 112 Mock USDC per whole token. Three hypothetical points.</desc>
-          <text x="10" y="18" font-size="14">Mock USDC per whole token</text>
-          <path class="grid" d="M46 56H426M46 116H426M46 176H426"/>
-          <g font-size="12" text-anchor="end"><text x="40" y="60">110</text><text x="40" y="120">90</text><text x="40" y="180">70</text></g>
-          <path class="path" d="M81 86L220 161L366 50"/>
-          <circle cx="81" cy="86" r="5"/><circle cx="220" cy="161" r="5"/><circle cx="366" cy="50" r="5"/>
-          <g font-size="16" font-weight="700" text-anchor="middle"><text x="81" y="74">100</text><text x="220" y="149">75</text><text x="366" y="38">112</text></g>
-          <g font-size="14" text-anchor="middle"><text x="81" y="200">Reference</text><text x="220" y="200">Saturday</text><text x="366" y="200">Before expiry</text></g>
+          <defs>
+            <linearGradient id="oc-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e85a24" stop-opacity=".30"/>
+              <stop offset="1" stop-color="#e85a24" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="oc-line" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#f2f0ea"/>
+              <stop offset=".48" stop-color="#ff7a45"/>
+              <stop offset="1" stop-color="#4cc38a"/>
+            </linearGradient>
+          </defs>
+          <text class="oc-lab" x="90" y="30">MOCK USDC PER WHOLE TOKEN</text>
+          <rect class="oc-shut" x="385" y="44" width="190" height="256" rx="10"/>
+          <text class="oc-lab" x="480" y="66" text-anchor="middle">SHARE MARKET SHUT</text>
+          <path class="oc-grid" d="M90 90H900M90 174H900M90 258H900"/>
+          <g class="oc-lab" text-anchor="end"><text x="78" y="94">110</text><text x="78" y="178">90</text><text x="78" y="262">70</text></g>
+          <rect class="oc-zone" x="90" y="237" width="810" height="63"/>
+          <line class="oc-zone-line" x1="90" y1="237" x2="900" y2="237"/>
+          <text class="oc-lab oc-zone-lab" x="900" y="226" text-anchor="end">LIQUIDATION ZONE — THE SATURDAY PRINT</text>
+          <path class="oc-area" d="M180 132L480 237L800 82L800 300L180 300Z"/>
+          <path class="oc-path" d="M180 132L480 237L800 82"/>
+          <g class="oc-pt oc-pt1"><circle cx="180" cy="132" r="7"/><text class="oc-num" x="180" y="106" text-anchor="middle">100</text><text x="180" y="330" text-anchor="middle">REFERENCE</text></g>
+          <g class="oc-pt oc-pt2"><circle cx="480" cy="237" r="7"/><text class="oc-num oc-num-bad" x="480" y="211" text-anchor="middle">75</text><text x="480" y="330" text-anchor="middle">SATURDAY</text></g>
+          <g class="oc-pt oc-pt3"><circle cx="800" cy="82" r="7"/><text class="oc-num oc-num-good" x="800" y="56" text-anchor="middle">112</text><text x="800" y="330" text-anchor="middle">BEFORE EXPIRY</text></g>
         </svg>
         <figcaption>Three hypothetical prices. The lines connect the checkpoints; they show neither actual trades nor live marks.</figcaption>
       </figure>
