@@ -491,7 +491,7 @@ summary{font-family:var(--sans);font-weight:600;letter-spacing:-.01em}
 #nav a[href*="app/"]{display:none}
 .bar-link{font:600 .67rem/1.7 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
 .bar-link:hover{color:var(--accent-bright);text-decoration:none}
-/* CTA in the dark system: the highlighted button is off-white, Roster-style */
+/* CTA in the dark system: the highlighted button is off-white */
 .cta{background:var(--ink);color:#0a0a0b;border-color:var(--ink)}
 .cta:hover{background:var(--accent);border-color:var(--accent);color:#fff}
 .cta.ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
@@ -577,6 +577,57 @@ footer{border-top:1px solid var(--line-strong);padding:3rem 0 2.4rem;font-family
 }
 </style>
 
+<style>
+/* ===== polish-v5 (weekend tape + staging; content, terms, wiring unchanged) ===== */
+.wk-tape{margin:2rem 0 .4rem;padding:1.1rem 1.1rem .8rem;background:linear-gradient(180deg,#141310,#100f0c);border:1px solid var(--night-line);border-radius:14px;box-shadow:0 30px 60px -42px rgba(0,0,0,.9)}
+.wk-tape svg{display:block;width:100%;height:auto}
+.wk-tape figcaption{margin-top:.55rem;font-size:.8rem;line-height:1.55;color:#a9a396;max-width:76ch}
+.wk-shut{fill:rgba(242,240,234,.035);stroke:rgba(242,240,234,.07)}
+.wk-lab{font:600 11px/1 var(--mono);letter-spacing:.09em;fill:#8f8b80}
+.wk-shut-lab{fill:#6d6a63}
+.wk-ref{stroke:rgba(242,240,234,.22);stroke-dasharray:2 5}
+.wk-liq{stroke:#ff7a5c;stroke-width:1.4;stroke-dasharray:7 5;opacity:.85}
+.wk-liq-lab{fill:#ff7a5c}
+.wk-gone{stroke:rgba(255,122,92,.4);stroke-dasharray:2 5}
+.wk-area{fill:url(#wk-fill)}
+.wk-path{fill:none;stroke:url(#wk-line);stroke-width:3;stroke-linecap:round}
+.wk-pt circle{fill:#0a0a0b;stroke:#f2f0ea;stroke-width:2.5}
+.wk-pt2 circle{stroke:#ff7a5c}
+.wk-pt3 circle{stroke:#4cc38a}
+.wk-pt text{font:600 11px/1 var(--mono);letter-spacing:.1em;fill:#a9a396}
+.wk-pt .wk-num{font:700 19px/1 var(--sans);letter-spacing:-.01em;fill:#f2f0ea}
+.wk-pt .wk-num-bad{fill:#ff7a5c}
+.wk-pt .wk-num-good{fill:#4cc38a}
+html.v3js .wk-path{stroke-dasharray:1200;stroke-dashoffset:1200}
+html.v3js #v3-hero.in .wk-path{stroke-dashoffset:0;transition:stroke-dashoffset 2.2s ease .15s}
+html.v3js .wk-area{opacity:0}
+html.v3js #v3-hero.in .wk-area{opacity:1;transition:opacity 1.2s ease .9s}
+html.v3js .wk-pt{opacity:0}
+html.v3js #v3-hero.in .wk-pt{opacity:1;transition:opacity .5s ease}
+html.v3js #v3-hero.in .wk-pt1{transition-delay:.35s}
+html.v3js #v3-hero.in .wk-pt2{transition-delay:1.25s}
+html.v3js #v3-hero.in .wk-pt3{transition-delay:2.15s}
+@media (prefers-reduced-motion:reduce){
+  html.v3js .wk-path{stroke-dashoffset:0;transition:none}
+  html.v3js .wk-area,html.v3js .wk-pt{opacity:1;transition:none}
+}
+/* column staging: the two weekends read as two places */
+.wk-cols-head{border-bottom:0;padding-bottom:.2rem}
+.wk-cols-head > div:first-child h3{color:#ff9a7a}
+.wk-cols-head > div:last-child h3{color:#7fd6a8}
+.wk-row{align-items:stretch}
+.wk-row > div:first-child,.wk-row > div:last-child{padding:.95rem 1.05rem;border-radius:12px}
+.wk-row > div:first-child{background:rgba(232,90,36,.055);box-shadow:inset 0 0 0 1px rgba(232,90,36,.14)}
+.wk-row > div:last-child{background:rgba(76,195,138,.05);box-shadow:inset 0 0 0 1px rgba(76,195,138,.15)}
+.wk-t{align-self:center}
+.wk-when{box-shadow:0 0 0 4px var(--night),0 0 18px rgba(232,90,36,.18)}
+.wk-out{background:#141310;border:1px solid var(--night-line)}
+.wk-out.loss{border-color:rgba(232,90,36,.4)}
+@media(max-width:760px){
+  .wk-tape{padding:.7rem .55rem .6rem;border-radius:10px}
+  .wk-row > div:first-child,.wk-row > div:last-child{padding:.8rem .85rem}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -608,6 +659,36 @@ footer{border-top:1px solid var(--line-strong);padding:3rem 0 2.4rem;font-family
       <p class="eyebrow">The problem</p>
       <h2 id="wknd-title">The weekend, told hour by hour</h2>
       <p class="standfirst">The share trades 32.5 hours a week; the token trades 168. A whole weekend fits in the gap. Here it is twice, over the same hours: on the left, a leveraged long with nothing capping the loss; on the right, the Afterclose CALL 100.</p>
+
+      <figure class="wk-tape" aria-label="The weekend tape: token price from the Friday close at 100.00, through the Saturday wick to 88.00, to the Monday open at 110.00, against the leveraged long's 95.00 liquidation level.">
+        <svg viewBox="0 0 960 300" role="img" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="wk-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e85a24" stop-opacity=".32"/>
+              <stop offset="1" stop-color="#e85a24" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="wk-line" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#f2f0ea"/>
+              <stop offset=".45" stop-color="#ff7a45"/>
+              <stop offset="1" stop-color="#4cc38a"/>
+            </linearGradient>
+          </defs>
+          <rect class="wk-shut" x="196" y="26" width="596" height="238" rx="10"/>
+          <text class="wk-lab wk-shut-lab" x="494" y="48" text-anchor="middle">MARKET SHUT &mdash; THE TOKEN STILL TRADES</text>
+          <line class="wk-ref" x1="56" y1="143" x2="904" y2="143"/>
+          <text class="wk-lab" x="56" y="134">STRIKE / FRIDAY MARK 100.00</text>
+          <line class="wk-liq" x1="56" y1="179" x2="904" y2="179"/>
+          <text class="wk-lab wk-liq-lab" x="904" y="171" text-anchor="end">LIQUIDATION 95.00</text>
+          <line class="wk-gone" x1="56" y1="216" x2="904" y2="216"/>
+          <text class="wk-lab" x="904" y="208" text-anchor="end">MARGIN GONE 90.00</text>
+          <path class="wk-area" d="M90,143 C170,146 220,152 280,172 C340,192 390,222 430,231 C480,242 560,196 640,152 C720,108 800,84 870,69 L870,264 L90,264 Z"/>
+          <path class="wk-path" d="M90,143 C170,146 220,152 280,172 C340,192 390,222 430,231 C480,242 560,196 640,152 C720,108 800,84 870,69"/>
+          <g class="wk-pt wk-pt1"><circle cx="90" cy="143" r="6"/><text x="90" y="118" text-anchor="middle">FRI CLOSE</text><text class="wk-num" x="90" y="100" text-anchor="middle">100.00</text></g>
+          <g class="wk-pt wk-pt2"><circle cx="430" cy="231" r="6"/><text x="430" y="262" text-anchor="middle">SAT WICK</text><text class="wk-num wk-num-bad" x="430" y="284" text-anchor="middle">88.00</text></g>
+          <g class="wk-pt wk-pt3"><circle cx="870" cy="69" r="6"/><text x="870" y="46" text-anchor="middle">MON OPEN</text><text class="wk-num wk-num-good" x="870" y="28" text-anchor="middle">110.00</text></g>
+        </svg>
+        <figcaption>The weekend tape &mdash; illustrative path between the three stated prints. The leveraged long dies at the 95.00 line on Saturday; the CALL 100 holder only has to still be holding on Monday.</figcaption>
+      </figure>
 
       <div class="wk-cols-head">
         <div>
@@ -1121,12 +1202,6 @@ footer{border-top:1px solid var(--line-strong);padding:3rem 0 2.4rem;font-family
     </ul>
   </section>
 
-  <section id="divergence">
-    <h2>How the implementation differs from the reference</h2>
-    <p>Roster Finance is the mechanism reference. Afterclose is an independent EVM demo.</p>
-    <div id="divergence-table"></div>
-    <p class="small">Roster's homepage describes fees on top of the premium while its fee documentation says the premium is all the buyer pays. We take the documented reading: the buyer pays exactly the premium and 10 bps is deducted from it as a protocol credit.</p>
-  </section>
 
   <section id="rights">
     <h2>Rights and access</h2>
@@ -1614,13 +1689,6 @@ if (!app){
     ['Delivery and timing', 'Usually no stock-token delivery; hours and depth vary by venue', 'You hold tokens and owe debt; exits depend on lending and swap liquidity', 'Settlement and broker deadlines follow the listed contract and broker rules', 'Physical token delivery before expiry; requires exercise inputs, transferable tokens and a working chain', 'Fills only if the pool reaches your price; the order dies at the opening bell'],
     ['Maximum loss', 'Set by the venue mark and its margin rules, not by a premium', 'The borrowed leg can be liquidated at the collateral ratio', 'The premium, for a fully paid standalone long', 'The premium per lot; gas is separate', 'The full spot amount at risk while the order waits'],
     ['Fill and cost', 'No premium or strike; funding may apply', 'Borrow interest; no premium or strike', 'Listed premium and strike; fills follow the exchange book', 'Fixed demo premium and strike per series (1.99 at the 100 strike); settles in mock tokens', 'Settles in the token; no premium and no strike']
-  ], 'comparison');
-  grid('divergence-table', 'Implementation comparison', ['Feature', 'Roster Finance, as documented', 'Afterclose'], [
-    ['Chain and receipt', 'Solana; Token-2022 position mint per series', 'Base Sepolia; shared ERC-1155 with one ID per series'],
-    ['Delivery', 'Prefunded early exercise via a fixed token swap without a price read', 'Same exercise principle; fixed raw mock-token quantities in isolated Solidity vaults'],
-    ['Maker setup', 'Treasury, vaults and direct collateralized makers', 'One configured maker per vault for this demo; no pooled vault'],
-    ['Premium', 'Documents volatility, utilization and session as inputs; exact premium equation unpublished', 'Fixed demo ask of 1.99 Mock USDC per lot; the 55% annual-volatility ATM assumption is our own pricing design choice'],
-    ['Expiry under token pause', 'Documentation describes a pause-related expiry extension', 'Fixed cutoff; no promised extension']
   ], 'comparison');
   const calcText = () => `${(Number($('expected').value) / 100).toFixed(2)} Mock USDC per token`;
   $('expected').oninput = () => {

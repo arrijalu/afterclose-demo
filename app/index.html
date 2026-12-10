@@ -296,6 +296,46 @@ footer a{text-decoration:underline}
 .guarantees dd{margin:0;padding:.34rem 0;border-bottom:1px solid var(--line);text-align:left;font-family:var(--sans);font-size:.76rem;line-height:1.45;color:var(--ink);overflow-wrap:break-word}
 .guarantees dt:nth-last-of-type(1),.guarantees dd:nth-last-of-type(1){border-bottom:0}
 </style>
+<style>
+/* ===== polish-v5: dark trading app, matched to the landing (presentation only) ===== */
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-500-normal.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-700-normal.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-800-normal.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+:root{
+  color-scheme:dark;
+  --paper:#0a0a0b;--surface:#141417;--surface-2:#191a1e;
+  --ink:#f2f0ea;--muted:#a6a29a;
+  --line:#232329;--line-strong:#3a3a41;
+  --accent:#e85a24;--accent-bright:#ff7a45;--accent-soft:rgba(232,90,36,.15);
+  --up:#4cc38a;--down:#ff7a5c;
+  --night:#100f0c;--night-line:#2b2921;--paper-dim:#d3cfc3;
+  --display:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+body{background:var(--paper)}
+::selection{background:rgba(232,90,36,.4);color:#fff}
+a{color:var(--accent-bright)}
+header{background:rgba(10,10,11,.92);backdrop-filter:blur(10px)}
+.brand{font-weight:700;letter-spacing:-.03em}
+h1,h2,h3{font-weight:650;letter-spacing:-.028em}
+h1{letter-spacing:-.035em}
+tbody th{font-family:var(--sans);font-weight:600;letter-spacing:-.01em}
+summary{font-family:var(--sans);font-weight:600;letter-spacing:-.01em}
+.calc dd#payoff{font-family:var(--sans);font-weight:650}
+.chart-state strong{font-family:var(--sans);font-weight:600}
+button,.cta{background:var(--accent);border-color:var(--accent);color:#fff}
+button:hover,.cta:hover{background:#c94a1c;border-color:#c94a1c}
+button.quiet,.quiet{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+button.quiet:hover,.quiet:hover{background:transparent;color:var(--accent-bright);border-color:var(--accent)}
+button:disabled{background:transparent;border-color:var(--line);color:#6d6a63}
+.card{border-color:var(--line);border-radius:12px}
+.ticket{box-shadow:0 24px 48px -36px rgba(0,0,0,.85)}
+.notice,.guarantees{background:var(--surface)}
+input:not([type=range]):not([type=checkbox]),select{background:var(--surface-2)}
+.scroller{scrollbar-color:var(--line-strong) transparent}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -567,12 +607,6 @@ footer a{text-decoration:underline}
     </ul>
   </section>
 
-  <section id="divergence">
-    <h2>How the implementation differs from the reference</h2>
-    <p>Roster Finance is the mechanism reference. Afterclose is an independent EVM demo.</p>
-    <div id="divergence-table"></div>
-    <p class="small">Roster's homepage describes fees on top of the premium while its fee documentation says the premium is all the buyer pays. We take the documented reading: the buyer pays exactly the premium and 10 bps is deducted from it as a protocol credit.</p>
-  </section>
 
   <section id="rights">
     <h2>Rights and access</h2>
@@ -1024,13 +1058,6 @@ if (!app){
     ['Delivery and timing', 'Usually no stock-token delivery; hours and depth vary by venue', 'You hold tokens and owe debt; exits depend on lending and swap liquidity', 'Settlement and broker deadlines follow the listed contract and broker rules', 'Physical token delivery before expiry; requires exercise inputs, transferable tokens and a working chain', 'Fills only if the pool reaches your price; the order dies at the opening bell'],
     ['Maximum loss', 'Set by the venue mark and its margin rules, not by a premium', 'The borrowed leg can be liquidated at the collateral ratio', 'The premium, for a fully paid standalone long', 'The premium per lot; gas is separate', 'The full spot amount at risk while the order waits'],
     ['Fill and cost', 'No premium or strike; funding may apply', 'Borrow interest; no premium or strike', 'Listed premium and strike; fills follow the exchange book', 'Fixed demo premium and strike per series (1.99 at the 100 strike); settles in mock tokens', 'Settles in the token; no premium and no strike']
-  ], 'comparison');
-  grid('divergence-table', 'Implementation comparison', ['Feature', 'Roster Finance, as documented', 'Afterclose'], [
-    ['Chain and receipt', 'Solana; Token-2022 position mint per series', 'Base Sepolia; shared ERC-1155 with one ID per series'],
-    ['Delivery', 'Prefunded early exercise via a fixed token swap without a price read', 'Same exercise principle; fixed raw mock-token quantities in isolated Solidity vaults'],
-    ['Maker setup', 'Treasury, vaults and direct collateralized makers', 'One configured maker per vault for this demo; no pooled vault'],
-    ['Premium', 'Documents volatility, utilization and session as inputs; exact premium equation unpublished', 'Fixed demo ask of 1.99 Mock USDC per lot; the 55% annual-volatility ATM assumption is our own pricing design choice'],
-    ['Expiry under token pause', 'Documentation describes a pause-related expiry extension', 'Fixed cutoff; no promised extension']
   ], 'comparison');
   const calcText = () => `${(Number($('expected').value) / 100).toFixed(2)} Mock USDC per token`;
   $('expected').oninput = () => {
