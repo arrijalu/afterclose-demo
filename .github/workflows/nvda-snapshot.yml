@@ -7,6 +7,8 @@ name: NVDA market snapshot
 # raw.githubusercontent.com and the jsDelivr mirror, both CORS-open.
 # A failed fetch publishes nothing, so the page keeps showing the previous snapshot
 # with its own fetchedAt stamp rather than inventing candles.
+# A transient upstream blip while the last snapshot is under 24h old is a warning,
+# not a failed run; the run only goes red when the snapshot is actually going stale.
 
 on:
   schedule:
@@ -34,8 +36,16 @@ jobs:
         with:
           node-version: '20'
       - name: Fetch NVDA candles
-        run: node tools/snapshot-nvda.mjs nvda.json
+        id: fetch
+        continue-on-error: true
+        run: |
+          node tools/snapshot-nvda.mjs nvda.json || {
+            echo "first fetch failed, retrying once after 45s"
+            sleep 45
+            node tools/snapshot-nvda.mjs nvda.json
+          }
       - name: Publish to data branch
+        if: steps.fetch.outcome == 'success'
         run: |
           set -euo pipefail
           cp nvda.json "$RUNNER_TEMP/nvda.json"
@@ -47,3 +57,22 @@ jobs:
           git add nvda.json
           git commit -m "NVDA snapshot $(date -u +%FT%TZ)"
           git push --force origin data
+      - name: Warn or fail on stale snapshot
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          node -e '
+            const url = "https://raw.githubusercontent.com/arrijalu/afterclose-demo/data/nvda.json";
+            fetch(url).then(async res => {
+              if (!res.ok) throw new Error("data branch read HTTP " + res.status);
+              const snap = await res.json();
+              const ageH = (Date.now() - Date.parse(snap.fetchedAt)) / 36e5;
+              if (!Number.isFinite(ageH)) throw new Error("fetchedAt unreadable: " + snap.fetchedAt);
+              console.log(`fetch failed; last snapshot fetchedAt=${snap.fetchedAt} age=${ageH.toFixed(1)}h`);
+              if (ageH < 24) {
+                console.log("::warning::NVDA snapshot fetch blipped; fallback snapshot is under 24h old, page unaffected");
+                process.exit(0);
+              }
+              console.error("snapshot is over 24h old and fetch keeps failing");
+              process.exit(1);
+            }).catch(err => { console.error(err.message); process.exit(1); });
+          '
